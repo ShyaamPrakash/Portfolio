@@ -3,10 +3,9 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { AsciiEffect } from 'three/examples/jsm/effects/AsciiEffect.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { chipParticles, chipParticleMaterial, shadeChipSurface } from './ChipParticles';
+import { chipParticles, chipParticleMaterial } from './ChipParticles';
 
 type Box = { at: [number, number, number]; size: [number, number, number] };
 
@@ -25,12 +24,6 @@ export function Flight() {
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x000000, 24, 85);
-    const studio = new RoomEnvironment();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(studio, .04);
-    scene.environment = environment.texture;
-    studio.dispose();
-    pmrem.dispose();
     const camera = new THREE.PerspectiveCamera(46, 1, .1, 160);
     const metal = new THREE.MeshPhongMaterial({ color: 0x838994, shininess: 80, specular: 0xffffff });
     const signal = new THREE.MeshPhongMaterial({ color: 0x244bff, emissive: 0x1939bf, shininess: 110 });
@@ -72,19 +65,19 @@ export function Flight() {
 
     // Exposed silicon die, circuit substrate and a raised metal socket.
     const chip = new THREE.Group();
-    const chipMetal = new THREE.MeshStandardMaterial({ color: 0x83909e, metalness: .92, roughness: .29, envMapIntensity: .72 });
-    const chipBoard = new THREE.MeshStandardMaterial({ color: 0x15232c, metalness: .32, roughness: .71 });
-    const chipCeramic = new THREE.MeshStandardMaterial({ color: 0x9ea7b3, metalness: .58, roughness: .42 });
+    const chipMetal = new THREE.MeshBasicMaterial({ color: 0xb1c6dd });
+    const chipBoard = new THREE.MeshBasicMaterial({ color: 0x142338 });
+    const chipCeramic = new THREE.MeshBasicMaterial({ color: 0xe1e9f8 });
     const substrate = new THREE.Mesh(frame(8.2, 2.3, .34), chipBoard);
     chip.add(substrate);
-    const foundation = new THREE.Mesh(frame(8.3, 2.35, .18), chipMetal);
+    const foundation = new THREE.Mesh(frame(8.3, .16, .18), chipMetal);
     foundation.position.z = -.18; chip.add(foundation);
     const bezel = new THREE.Mesh(frame(8.22, .36, .25), chipMetal);
     bezel.position.z = .28; chip.add(bezel);
     const dieSocket = new THREE.Mesh(frame(4.46, .48, .24), chipCeramic);
     dieSocket.position.z = .4; chip.add(dieSocket);
-    const gold = new THREE.MeshStandardMaterial({ color: 0xc6ab76, metalness: .86, roughness: .32 });
-    const board = new THREE.MeshStandardMaterial({ color: 0x121820, metalness: .28, roughness: .56 });
+    const gold = new THREE.MeshBasicMaterial({ color: 0xdac9a6 });
+    const board = new THREE.MeshBasicMaterial({ color: 0x728aa6 });
     materials.push(chipMetal, chipBoard, chipCeramic, gold, board);
     const pins: Box[] = [], circuits: Box[] = [], pads: Box[] = [], components: Box[] = [];
     for (let i = 0; i < 48; i++) {
@@ -141,7 +134,8 @@ export function Flight() {
     outerTrim.position.z = .39; chip.add(outerTrim);
     // One uninterrupted die surface with a lithographic pattern.
     const silicon = new THREE.Group();
-    boxes(silicon, chipMetal, [{ at: [0, 0, .66], size: [3.72, 3.72, .40] }]);
+    const dieRim = new THREE.Mesh(frame(3.72, .105, .4), chipMetal);
+    dieRim.position.z = .46; silicon.add(dieRim);
     const dieCanvas = document.createElement('canvas');
     dieCanvas.width = dieCanvas.height = 1024;
     const ctx = dieCanvas.getContext('2d');
@@ -159,9 +153,9 @@ export function Flight() {
         ctx.strokeStyle = '#809ed1'; ctx.lineWidth = .8; ctx.strokeRect(px, py, 186, 212);
         for (let row = 0; row < 6; row++) for (let col = 0; col < 3; col++) {
           const x = px + 5 + col * 60, y = py + 5 + row * 34;
-          ctx.fillStyle = ['#213e67', '#324c78', '#24466e'][(col + row + bank) % 3];
+          ctx.fillStyle = ['#153d85', '#5789c3', '#2457a3'][(col + row + bank) % 3];
           ctx.fillRect(x, y, 56, 30);
-          ctx.strokeStyle = '#86a5ca'; ctx.lineWidth = .35;
+          ctx.strokeStyle = '#b1d1ed'; ctx.lineWidth = .65;
           for (let line = 0; line < 15; line++) {
             ctx.beginPath(); ctx.moveTo(x + 2, y + 1 + line * 1.9);
             ctx.lineTo(x + 54, y + 1 + line * 1.9); ctx.stroke();
@@ -169,7 +163,7 @@ export function Flight() {
           ctx.fillStyle = '#10243f'; ctx.fillRect(x + 22, y, 4, 30);
         }
       }
-      ctx.fillStyle = '#263e68'; ctx.fillRect(225, 33, 62, 440);
+      ctx.fillStyle = '#4c72aa'; ctx.fillRect(225, 33, 62, 440);
       for (let i = 0; i < 42; i++) {
         const y = 38 + i * 10.2;
         ctx.strokeStyle = i % 3 === 0 ? '#c2d1f4' : '#6788b8'; ctx.lineWidth = .7;
@@ -186,8 +180,7 @@ export function Flight() {
     }
     const dieTexture = new THREE.CanvasTexture(dieCanvas);
     dieTexture.colorSpace = THREE.SRGBColorSpace;
-    dieTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const dieMaterial = new THREE.MeshPhysicalMaterial({ map: dieTexture, color: 0x93b9ed, metalness: .5, roughness: .38, clearcoat: .32, clearcoatRoughness: .34, emissive: 0x10234b, emissiveIntensity: .42, envMapIntensity: .45 });
+    const dieMaterial = new THREE.MeshBasicMaterial({ map: dieTexture, color: 0x93b9ed });
     materials.push(dieMaterial);
     const dieSurface = new THREE.PlaneGeometry(3.51, 3.51);
     geometries.add(dieSurface);
@@ -197,22 +190,25 @@ export function Flight() {
     const particleUniforms = {
       uPointer: { value: new THREE.Vector2(-10000, -10000) },
       uViewport: { value: new THREE.Vector2(1, 1) },
-      uRadius: { value: 92 },
+      uRadius: { value: 135 },
       uBreak: { value: 0 },
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
       uHover: { value: 0 },
+      uMotion: { value: 1 },
     };
     const chipParticleInk = chipParticleMaterial(particleUniforms);
     for (const part of [chip, silicon]) {
       const geometry = chipParticles(part);
+      // Retain the source geometry for sampling and disposal only. The visible
+      // processor is made entirely from the independently moving points.
+      part.traverse(object => {
+        if (object instanceof THREE.Mesh) object.visible = false;
+      });
       const cloud = new THREE.Points(geometry, chipParticleInk);
       cloud.frustumCulled = false;
       part.add(cloud);
       geometries.add(geometry);
-    }
-    for (const material of [chipMetal, chipBoard, chipCeramic, gold, board, dieMaterial]) {
-      shadeChipSurface(material, particleUniforms);
     }
     materials.push(chipParticleInk);
     chip.add(silicon);
@@ -283,7 +279,7 @@ export function Flight() {
       ascii.setSize(Math.max(1, width), Math.max(1, height));
       renderer.getDrawingBufferSize(particleUniforms.uViewport.value);
       particleUniforms.uPixelRatio.value = pixelRatio;
-      particleUniforms.uRadius.value = Math.min(width * .3, 92) * pixelRatio;
+      particleUniforms.uRadius.value = Math.min(width * .3, 135) * pixelRatio;
       const table = ascii.domElement.querySelector('table');
       if (table && measure) {
         measure.font = `${2 / resolution}px Courier New`;
@@ -360,8 +356,9 @@ export function Flight() {
       }
       particleUniforms.uHover.value = preference.matches ? 0 :
         particleUniforms.uHover.value + ((hovering ? 1 : 0) - particleUniforms.uHover.value) * .32;
-      particleUniforms.uBreak.value = preference.matches ? 0 : Math.sin(Math.PI * state.opening) * .35;
+      particleUniforms.uBreak.value = preference.matches ? 0 : Math.sin(Math.PI * state.opening) * .6;
       particleUniforms.uTime.value = preference.matches ? 0 : time / 1000;
+      particleUniforms.uMotion.value = preference.matches ? 0 : 1;
       renderer.setClearColor(0x000000, state.blend > .05 ? 1 : 0);
       renderer.domElement.style.opacity = String(1 - state.blend);
       ascii.domElement.style.opacity = String(state.blend);
@@ -382,7 +379,7 @@ export function Flight() {
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose());
       scene.traverse(object => { if (object instanceof THREE.InstancedMesh) object.dispose(); });
-      dieTexture.dispose(); environment.dispose(); renderer.dispose(); renderer.domElement.remove(); ascii.domElement.remove();
+      dieTexture.dispose(); renderer.dispose(); renderer.domElement.remove(); ascii.domElement.remove();
       story.style.removeProperty('--inside');
     };
   }, []);
