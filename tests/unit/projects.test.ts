@@ -22,3 +22,10 @@ test('untrusted URLs reject executable protocols, credentials and malformed inpu
   for (const value of ['javascript:alert(1)', 'data:text/html,<script>', '//evil.test', 'https://user:pass@example.com', null, 'not a URL']) assert.equal(safeUrl(value), '');
   assert.equal(safeUrl('  https://example.com/demo  '), 'https://example.com/demo');
 });
+
+import { curatedFallback } from '../../lib/projects/fallback.ts';
+test('unconfigured fallback exclusively publishes the approved IDs in order', () => {
+  const sources = [project(1261963863), project(99), project(1478730355), project(1458433471), project(100, { is_fork: true })];
+  assert.deepEqual(curatedFallback(sources).map(p => p.github_repo_id), [1478730355, 1458433471, 1261963863]);
+  assert.deepEqual(curatedFallback([project(1478730355, { is_archived: true }), project(1458433471, { is_fork: true })]), []);
+});

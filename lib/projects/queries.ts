@@ -2,6 +2,7 @@ import 'server-only';
 import { database, isConfigured } from '@/lib/supabase/server';
 import type { Project } from './types';
 import { publishedProjects } from './types';
+import { curatedFallback } from './fallback';
 import { fetchRepositories } from '@/lib/github/client';
 import { unstable_cache } from 'next/cache';
 
@@ -11,7 +12,7 @@ export async function getPublishedProjects(): Promise<{ projects: Project[]; una
   if (!isConfigured()) {
     try {
       const repos = await publicRepositoryFeed();
-      return { projects: repos.filter(r => !r.is_fork && !r.is_archived).map(r => ({ ...r, is_public: true, is_visible: true, is_featured: false, sort_order: 100, slug: `project-${r.github_repo_id}`, display_title: '', tagline: '', tech_tags: [], art_direction: 'topology' as const, demo_url: '', case_study_markdown: '' })), unavailable: false };
+      return { projects: curatedFallback(repos), unavailable: false };
     } catch { return { projects: [], unavailable: true }; }
   }
   try {

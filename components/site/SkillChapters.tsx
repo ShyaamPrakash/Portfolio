@@ -1,9 +1,18 @@
-const skills = [
-  { title: 'FRONTEND.', part: 'THE INTERFACE LAYER', tools: 'HTML / CSS / JAVASCRIPT', description: 'The interface between a person and a system. Clear structure, thoughtful interactions, and making complex things easier to use.' },
-  { title: 'BACKEND.', part: 'THE COMPUTE LAYER', tools: 'PYTHON / FLASK / FASTAPI', description: 'The logic behind the experience. Building application workflows and APIs, from hospital operations to semantic search.' },
-  { title: 'DATABASES.', part: 'THE MEMORY LAYER', tools: 'POSTGRESQL / MYSQL / SQL', description: 'A reliable structure for information. Relational data, queries, and connecting the right pieces of an application.' },
-  { title: 'SYSTEMS.', part: 'THE RUNTIME LAYER', tools: 'C / C++ / DATA STRUCTURES / ALGORITHMS', description: 'Understanding what happens underneath. Working with memory, object-oriented programming, graphs, and the algorithms that keep things moving.' },
+const chapters = [
+  { title: 'The beginning.', description: 'My journey starts at PSG College of Technology, where I’m pursuing an Integrated M.Sc. in Software Systems. It’s a chance to connect mathematical ideas with the software we use every day.', details: 'Software Systems · 2025–2030' },
+  { title: 'Learning the fundamentals.', description: 'Completing CS50x and solving 300 problems on LeetCode have shaped how I approach programming. I enjoy breaking problems down into algorithms, data structures and smaller pieces of logic.', details: '300 LeetCode problems solved · CS50x · C · C++' },
+  { title: 'Building things.', description: 'I learn by turning ideas into working projects. From a campus marketplace to canteen operations and house price prediction, each project gives me a different problem to understand.', details: 'Python · Web development · SQL · Machine learning' },
+  { title: 'Beyond the code.', description: 'I serve as a class representative and an executive member of the Student Research Council at PSG College of Technology. I value listening to others, sharing what I learn and working together to solve problems.', details: 'Student Research Council · Student leadership · Collaboration' },
 ];
+
 export function SkillChapters() {
-  return <>{skills.map((skill, index) => <section key={skill.title} data-system-part={index} className={`flight-chapter skill-chapter ${index % 2 ? 'opposite' : ''}`}><div><h2>{skill.title}</h2><span className="part-caption">{skill.part}</span><p>{skill.description}</p><span>{skill.tools}</span></div></section>)}</>;
+  return <>{chapters.map((chapter, index) =>
+    <section key={chapter.title} data-system-part={index} className={`processor-chapter ${index % 2 ? 'chapter-right' : ''}`}>
+      <div className="chapter-copy">
+        <h2>{chapter.title}</h2>
+        <p>{chapter.description}</p>
+        <span>{chapter.details}</span>
+      </div>
+    </section>
+  )}</>;
 }

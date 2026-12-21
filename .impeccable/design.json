@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T01:23:01.221Z",
+  "title": "Design System: Shyaam P Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "#244bff"
+      },
+      "ice-blue": {
+        "role": "secondary",
+        "displayName": "Ice blue",
+        "canonical": "#a9c8ff"
+      },
+      "black": {
+        "role": "neutral",
+        "displayName": "Black",
+        "canonical": "#08090b"
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "#101114"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#14171e"
+      },
+      "porcelain": {
+        "role": "neutral",
+        "displayName": "Porcelain",
+        "canonical": "#f3f3f0"
+      }
+    },
+    "motion": [
+      {
+        "name": "project-preview",
+        "value": "260ms ease-out",
+        "purpose": "Preview reveals"
+      },
+      {
+        "name": "control",
+        "value": "160ms",
+        "purpose": "Interaction feedback"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "650px"
+      }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "northStar": "Inside the processor",
+    "overview": "Black editorial introduction, graphite ASCII journey and dark project gallery.",
+    "keyCharacteristics": [
+      "Oversized unified name typography",
+      "Continuous CPU tunnel",
+      "Vertical visual project gallery"
+    ],
+    "rules": [],
+    "dos": [
+      "Keep the opening free of navigation chrome",
+      "Respect reduced motion"
+    ],
+    "donts": [
+      "Avoid aviation imagery and terminology"
+    ]
+  }
+}

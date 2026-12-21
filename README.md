@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. With no Supabase variables, the public site displays its curation empty state and the admin login explains configuration. It never substitutes fake published projects.
+Open http://localhost:3000. Without Supabase variables, the public site fetches only the owner-approved GitHub fallback selection (BunkMart, CanteenLedger, MLHousePricesEstimator). The admin login explains configuration. New repositories stay hidden until approved.
 
 ```sh
 npm test           # dependency-free publication and URL safety tests
@@ -43,7 +43,7 @@ This first implementation uses owner-triggered sync. Until another successful sy
 
 ## Motion and assets
 
-Lenis shares GSAP's ticker. Three.js renders the hero only while visible and motion is enabled. SVG linework remains as a static fallback. Reduced motion and the footer pause control disable decorative motion. UI transitions are 100–280ms; continuous decorative movement is separate and can be paused.
+The portfolio uses native scrolling with GSAP ScrollTrigger and a Three.js processor scene. The ASCII tunnel opens into a full-screen project reel. The contact heading uses canvas particles that follow scrolling and pointer movement. With reduced motion, the processor, project artwork and contact text stay static.
 
 Supply a licensed `.riv` in `public/rive/`, set `NEXT_PUBLIC_RIVE_SRC=/rive/your-file.riv` and its state machine name, then rebuild. Until then the signal emblem uses an authored SVG. The Rive integration is present but no valid asset was available to validate it.
 
