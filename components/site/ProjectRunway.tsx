@@ -51,23 +51,29 @@ function useProjectScroll(projects: Project[]) {
     if (!gallery.current) return;
     const root = gallery.current;
     const panels = Array.from(root.querySelectorAll<HTMLElement>('.project-panel'));
+    const scenes = Array.from(root.querySelectorAll<HTMLElement>('.project-frame'));
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
 
     function update() {
       frame = 0;
       const height = window.innerHeight;
+      panels.forEach((panel, i) => {
+        // Long content must stay readable when a visitor enlarges the text.
+        panel.toggleAttribute('data-oversized', scenes[i].offsetHeight > height + 2);
+      });
       const bounds = panels.map(panel => panel.getBoundingClientRect());
       root.toggleAttribute('data-entered', bounds[0].top <= 0);
       panels.forEach((panel, i) => {
-        const { top, bottom, height: panelHeight } = bounds[i];
-        // Keep oversized content in normal document flow at high text zoom.
-        if (preference.matches || panelHeight > height + 2 || top > height || bottom < 0) {
+        const { top, bottom } = bounds[i];
+        if (preference.matches || panel.hasAttribute('data-oversized') || top > height || bottom < 0) {
           panel.removeAttribute('style');
           return;
         }
 
-        const distance = top / height;
+        // The frame stays at the top of the viewport for the middle of its
+        // scroll range, then continues the original transition at either end.
+        const distance = (top > 0 ? top : Math.min(0, bottom - height)) / height;
         const entering = distance > 0;
         const closing = !entering && i === panels.length - 1;
         const progress = 1 - Math.abs(distance);
@@ -95,6 +101,7 @@ function useProjectScroll(projects: Project[]) {
 
     const observer = new ResizeObserver(schedule);
     observer.observe(root);
+    scenes.forEach(scene => observer.observe(scene));
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     preference.addEventListener('change', schedule);

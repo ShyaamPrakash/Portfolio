@@ -57,16 +57,25 @@ test('project frames fill the viewport in both scroll directions', async ({ page
   await introduction.evaluate(node => node.scrollIntoView({ block: 'start' }));
   await expect(introduction.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
   await expect(introduction.locator('svg, a, .project-visual')).toHaveCount(0);
-  await page.locator('#work').evaluate(node => node.scrollIntoView({ block: 'start' }));
   const { width, height } = page.viewportSize()!;
+  await introduction.evaluate((node, offset) => window.scrollTo(0, node.getBoundingClientRect().top + scrollY + offset), height * .8);
+  await expect(introduction.locator('.project-transition-portal')).toBeInViewport({ ratio: .99 });
+  await expect(introduction.getByRole('heading', { name: 'Projects', exact: true })).toHaveCSS('opacity', '1');
+  await page.locator('#work').evaluate(node => node.scrollIntoView({ block: 'start' }));
   for (const index of [0, count - 1, 0]) {
     const panel = panels.nth(index);
     await panel.evaluate(node => node.scrollIntoView({ block: 'start' }));
     await expect(panel.locator('.project-frame')).toBeInViewport({ ratio: .99 });
     await expect(panel.locator('.gallery-link')).toBeInViewport();
-    const rect = await panel.boundingBox();
+    const rect = await panel.locator('.project-frame').boundingBox();
     expect(rect?.width).toBeCloseTo(width, 0);
     expect(rect?.height).toBeCloseTo(height, 0);
+    const panelRect = await panel.boundingBox();
+    expect(panelRect?.height).toBeGreaterThanOrEqual(height * 1.9);
+    await panel.evaluate((node, offset) => window.scrollTo(0, node.getBoundingClientRect().top + scrollY + offset), height * .8);
+    await expect(panel.locator('.project-frame')).toBeInViewport({ ratio: .99 });
+    await expect(panel.locator('.project-caption')).toHaveCSS('opacity', '1');
+    await expect(panel.locator('.gallery-link')).toBeInViewport();
   }
   await page.locator('#contact').evaluate(node => node.scrollIntoView());
   await expect(page.locator('.particle-title')).toBeInViewport();

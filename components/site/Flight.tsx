@@ -6,7 +6,7 @@ import { AsciiEffect } from 'three/examples/jsm/effects/AsciiEffect.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { chipParticles, chipParticleMaterial, dissolveChip } from './ChipParticles';
+import { chipParticles, chipParticleMaterial, shadeChipSurface } from './ChipParticles';
 
 type Box = { at: [number, number, number]; size: [number, number, number] };
 
@@ -197,7 +197,7 @@ export function Flight() {
     const particleUniforms = {
       uPointer: { value: new THREE.Vector2(-10000, -10000) },
       uViewport: { value: new THREE.Vector2(1, 1) },
-      uRadius: { value: 160 },
+      uRadius: { value: 92 },
       uBreak: { value: 0 },
       uTime: { value: 0 },
       uPixelRatio: { value: 1 },
@@ -212,7 +212,7 @@ export function Flight() {
       geometries.add(geometry);
     }
     for (const material of [chipMetal, chipBoard, chipCeramic, gold, board, dieMaterial]) {
-      dissolveChip(material, particleUniforms);
+      shadeChipSurface(material, particleUniforms);
     }
     materials.push(chipParticleInk);
     chip.add(silicon);
@@ -283,7 +283,7 @@ export function Flight() {
       ascii.setSize(Math.max(1, width), Math.max(1, height));
       renderer.getDrawingBufferSize(particleUniforms.uViewport.value);
       particleUniforms.uPixelRatio.value = pixelRatio;
-      particleUniforms.uRadius.value = Math.min(width * .42, 165) * pixelRatio;
+      particleUniforms.uRadius.value = Math.min(width * .3, 92) * pixelRatio;
       const table = ascii.domElement.querySelector('table');
       if (table && measure) {
         measure.font = `${2 / resolution}px Courier New`;
@@ -299,7 +299,11 @@ export function Flight() {
     const observer = new ResizeObserver(resize); observer.observe(container);
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     gsap.registerPlugin(ScrollTrigger);
-    const journey = gsap.timeline({ scrollTrigger: { trigger: story, start: 'top top', end: 'bottom bottom', scrub: .2 } });
+    const transition = story.querySelector('.project-transition');
+    const journey = gsap.timeline({ scrollTrigger: {
+      trigger: story, start: 'top top', endTrigger: transition ?? story,
+      end: transition ? 'top top' : 'bottom bottom', scrub: .2,
+    } });
     journey.to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, opening: .35, duration: .6, ease: 'sine.inOut' })
       .to(travel, { z: 2.4, opening: 1, blend: 1, duration: .4, ease: 'sine.inOut' })
       .to(travel, { z: -7, duration: .65, ease: 'sine.inOut' })
@@ -333,6 +337,8 @@ export function Flight() {
       frameId = requestAnimationFrame(draw);
       if (!visible || document.hidden || time - last < (mobile ? 50 : 40) || (preference.matches && !needsDraw)) return;
       last = time; needsDraw = false;
+      // The pinned project title completely covers the tunnel during its hold.
+      if (!preference.matches && transition && transition.getBoundingClientRect().top <= 0) return;
       const state = preference.matches ? { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0 } : travel;
       chip.rotation.set(state.tilt, state.yaw, state.roll);
       silicon.position.set(state.opening * 7, state.opening * 2, state.opening * .6);
@@ -354,7 +360,7 @@ export function Flight() {
       }
       particleUniforms.uHover.value = preference.matches ? 0 :
         particleUniforms.uHover.value + ((hovering ? 1 : 0) - particleUniforms.uHover.value) * .32;
-      particleUniforms.uBreak.value = preference.matches ? 0 : Math.sin(Math.PI * state.opening) * .72;
+      particleUniforms.uBreak.value = preference.matches ? 0 : Math.sin(Math.PI * state.opening) * .35;
       particleUniforms.uTime.value = preference.matches ? 0 : time / 1000;
       renderer.setClearColor(0x000000, state.blend > .05 ? 1 : 0);
       renderer.domElement.style.opacity = String(1 - state.blend);

@@ -63,16 +63,16 @@
 .chapter-copy span { display: block; margin-top: 22px; font: 11px/1.8 var(--mono); color: var(--ice); }
 .processor-story:has(.processor-render:not([data-ready=true])) .processor-stage { background: transparent; }
 
-/* A full viewport between the tunnel and the individual project scenes. */
+/* Hold the standalone title in view as the tunnel ends. */
 .project-transition {
   --reveal: 1;
   position: relative;
   z-index: 3;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
+  min-height: 210dvh;
 }
 .project-transition-portal {
+  position: sticky;
+  top: 0;
   width: 100%;
   min-height: 100dvh;
   display: flex;
@@ -109,12 +109,14 @@
   --roll: 0deg;
   --bend: 0%;
   position: relative;
+  min-height: 200dvh;
   perspective: 140dvh;
 }
 .project-panel[data-motif=ledger] { --sky: #202a39; --accent: #a7b7d1; }
 .project-panel[data-motif=house] { --sky: #162b36; --accent: #91b6cb; }
 .project-frame {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: grid;
   min-height: 100dvh;
   align-content: center;
@@ -127,6 +129,8 @@
   border-radius: 50% / var(--bend);
   clip-path: inset(var(--inset));
 }
+.project-panel[data-oversized] { min-height: auto; }
+.project-panel[data-oversized] .project-frame { position: relative; }
 .project-frame::before, .project-frame::after {
   content: "";
   position: absolute;
@@ -323,6 +327,8 @@
   .processor-stage { position: absolute; top: 0; width: 100%; margin: 0; height: 100svh; }
   .processor-entry, .processor-chapter { min-height: auto; padding: 75px var(--page-x); background: var(--graphite); }
   .processor-entry > div, .chapter-copy { max-width: 650px; background: none; }
+  .project-transition, .project-panel { min-height: 100dvh; }
+  .project-transition-portal, .project-frame { position: relative; }
 }
 
 /* Light typography enters together, while the scene is already visible. */

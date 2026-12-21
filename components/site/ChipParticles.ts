@@ -41,14 +41,14 @@ export function chipParticles(root: THREE.Group) {
         normal.subVectors(b, a).cross(edge.subVectors(c, a));
         const area = normal.length() * .5;
         normal.normalize();
-        const samples = Math.floor(area * 250 + random());
+        const samples = Math.floor(area * 130 + random());
         for (let k = 0; k < samples; k++) {
           let u = random(), v = random();
           if (u + v > 1) { u = 1 - u; v = 1 - v; }
           point.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
           point.addScaledVector(normal, .008);
           positions.push(point.x, point.y, point.z);
-          tint.copy(material.color).lerp(ice, .35 + random() * .55);
+          tint.copy(material.color).lerp(ice, .45 + random() * .35);
           tint.multiplyScalar(.45 + Math.max(0, normal.z) * .45 + random() * .2);
           colors.push(tint.r, tint.g, tint.b);
           seeds.push(random());
@@ -86,17 +86,17 @@ export function chipParticleMaterial(uniforms: Record<string, THREE.IUniform>) {
         vec2 pixel = (clip.xy / clip.w * .5 + .5) * uViewport;
         vec2 delta = pixel - uPointer;
         float distanceToPointer = length(delta);
-        float hover = (1. - smoothstep(uRadius * .17, uRadius, distanceToPointer)) * uHover;
-        float spread = max(hover * hover, uBreak * (.25 + .75 * aSeed));
+        float hover = (1. - smoothstep(0., uRadius, distanceToPointer)) * uHover;
+        float spread = max(hover, uBreak * (.35 + .65 * aSeed));
         float angle = aSeed * 138.27 + uTime * .35;
         vec2 direction = delta / max(distanceToPointer, 1.);
         vec2 drift = vec2(cos(angle), sin(angle));
-        vec2 offset = (direction * 105. * hover + drift * (14. + 105. * aSeed)) * spread;
+        vec2 offset = (direction * 32. * hover + drift * (5. + 24. * aSeed)) * spread;
         clip.xy += offset * uPixelRatio * 2. / uViewport * clip.w;
         clip.z -= .012 * spread * clip.w;
         gl_Position = clip;
-        gl_PointSize = clamp((.85 + aSeed * 1.15 + spread * 1.5) * uPixelRatio, 1., 5.);
-        vAlpha = (.15 + aSeed * .38 + spread * .42) * (1. - .25 * uBreak);
+        gl_PointSize = clamp((1.12 + aSeed * .48 + spread * .22) * uPixelRatio, 1., 2.8);
+        vAlpha = spread * (.42 + aSeed * .58);
         vColor = color;
       }
     `,
@@ -105,8 +105,8 @@ export function chipParticleMaterial(uniforms: Record<string, THREE.IUniform>) {
       varying float vAlpha;
       void main() {
         float r = length(gl_PointCoord - .5);
-        float alpha = 1. - smoothstep(.24, .5, r);
-        if (alpha < .01) discard;
+        float alpha = 1. - smoothstep(.15, .5, r);
+        if (alpha * vAlpha < .01) discard;
         gl_FragColor = vec4(vColor, alpha * vAlpha);
         #include <colorspace_fragment>
       }
@@ -114,8 +114,8 @@ export function chipParticleMaterial(uniforms: Record<string, THREE.IUniform>) {
   });
 }
 
-// The same cursor field disintegrates the solid surface beneath the particles.
-export function dissolveChip(material: THREE.Material, uniforms: Record<string, THREE.IUniform>) {
+// A soft local highlight gives the lifted surface particles contrast.
+export function shadeChipSurface(material: THREE.Material, uniforms: Record<string, THREE.IUniform>) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = `
@@ -125,11 +125,10 @@ export function dissolveChip(material: THREE.Material, uniforms: Record<string, 
       uniform float uHover;
       ${shader.fragmentShader}
     `.replace('#include <dithering_fragment>', `
-      float hover = (1. - smoothstep(uRadius * .17, uRadius, distance(gl_FragCoord.xy, uPointer))) * uHover;
-      float grain = fract(sin(dot(floor(gl_FragCoord.xy / 1.5), vec2(12.9898, 78.233))) * 43758.5453);
-      if (grain < max(hover * hover * .99, uBreak * .72)) discard;
+      float hover = (1. - smoothstep(0., uRadius, distance(gl_FragCoord.xy, uPointer))) * uHover;
+      gl_FragColor.rgb *= 1. - max(hover * hover * .24, uBreak * .22);
       #include <dithering_fragment>
     `);
   };
-  material.customProgramCacheKey = () => 'chip-disintegration';
+  material.customProgramCacheKey = () => 'chip-particle-shading';
 }
