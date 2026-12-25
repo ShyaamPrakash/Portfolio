@@ -13,8 +13,7 @@ const smoothstep = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-// Offer soft breaks at camel-case seams so long single-word names like
-// CanteenLedger stack cleanly instead of breaking mid-syllable.
+// Offer soft breaks at camel-case seams for compact project titles.
 function titleParts(title: string) {
   return title.split(/(?<=[a-z])(?=[A-Z])/).map((part, index) => (
     <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>
@@ -31,7 +30,6 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
     const cards = Array.from(root.querySelectorAll<HTMLElement>('.marvel-card'));
     if (!cards.length) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
-    const titleStart = .07;
     let frame = 0;
 
     const clearMotion = () => {
@@ -42,7 +40,6 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
         card.dataset.active = 'true';
       });
       root.style.removeProperty('--marvel');
-      root.style.removeProperty('--title-out');
       root.style.removeProperty('--active-rgb');
     };
 
@@ -59,17 +56,19 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
       const scrollable = Math.max(1, root.offsetHeight - height);
       const progress = clamp(-rect.top / scrollable);
       root.style.setProperty('--marvel', progress.toFixed(4));
-      root.style.setProperty('--title-out', smoothstep(.014, .106, progress).toFixed(4));
 
-      // One pass across the reel: each project enters on its own segment, overlaps
-      // the outgoing card at the seam, and the last card remains until contact.
-      const travel = clamp((progress - titleStart) / (1 - titleStart));
+      // Each card enters and exits on its own side. The last card lifts away to
+      // hand the frame to the blue contact bridge below the reel.
+      const travel = progress;
       let activeIndex = -1;
       cards.forEach((card, index) => {
         const position = travel * cards.length - index;
-        const enter = smoothstep(0, .28, position);
-        const exit = index === cards.length - 1 ? 0 : smoothstep(.78, 1.28, position);
-        const active = position >= .16 && (index === cards.length - 1 || position <= 1.12);
+        const last = index === cards.length - 1;
+        const enter = index === 0
+          ? .65 + .35 * smoothstep(0, .16, position)
+          : smoothstep(0, .24, position);
+        const exit = last ? smoothstep(.85, 1.18, position) : smoothstep(.72, 1.08, position);
+        const active = position >= .12 && (last ? position < 1.18 : position <= 1.12);
         card.style.setProperty('--in', enter.toFixed(4));
         card.style.setProperty('--out', exit.toFixed(4));
         if (card.dataset.active !== String(active)) {
@@ -103,11 +102,17 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
     };
   }, []);
 
-  return <section ref={section} id="work" className="marvel" aria-label="Selected projects">
+  return <section
+    ref={section}
+    id="work"
+    className="marvel"
+    aria-label="Selected projects"
+    style={{ '--project-count': Math.max(1, items.length) } as CSSProperties}
+  >
     <div className="marvel-sticky">
       <div className="marvel-ambient" aria-hidden="true" />
       <AsciiField variant="credits" className="marvel-field" />
-      <h2 className="marvel-title"><span>PROJECTS</span></h2>
+      <h2 className="marvel-heading">Projects</h2>
       <div className="marvel-cards">
         {items.map((item, index) => {
           const link = <a
@@ -121,8 +126,9 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
             key={item.id}
             className="marvel-card"
             data-art={item.art}
+            data-last={index === items.length - 1}
             data-accent-rgb={item.accentRgb}
-            style={{ '--accent': item.accent, '--accent-rgb': item.accentRgb } as CSSProperties}
+            style={{ '--accent': item.accent, '--accent-rgb': item.accentRgb, '--slide-dir': index % 2 === 0 ? -1 : 1 } as CSSProperties}
           >
             <div className="marvel-copy">
               <div className="marvel-count">

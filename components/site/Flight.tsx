@@ -8,6 +8,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { chipParticles, chipParticleMaterial } from './ChipParticles';
 
 type Box = { at: [number, number, number]; size: [number, number, number] };
+const smoothstep = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
 
 export function Flight() {
   const host = useRef<HTMLDivElement>(null);
@@ -51,17 +55,6 @@ export function Flight() {
       hole.moveTo(-inner, -inner); hole.lineTo(-inner, inner); hole.lineTo(inner, inner); hole.lineTo(inner, -inner); hole.closePath();
       shape.holes.push(hole);
       const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .055, bevelSize: .055, bevelSegments: 2 });
-      geometries.add(geometry);
-      return geometry;
-    }
-    function rectFrame(width: number, height: number, thickness: number, depth: number) {
-      const outerW = width / 2, outerH = height / 2, innerW = outerW - thickness, innerH = outerH - thickness;
-      const shape = new THREE.Shape();
-      shape.moveTo(-outerW, -outerH); shape.lineTo(outerW, -outerH); shape.lineTo(outerW, outerH); shape.lineTo(-outerW, outerH); shape.closePath();
-      const hole = new THREE.Path();
-      hole.moveTo(-innerW, -innerH); hole.lineTo(-innerW, innerH); hole.lineTo(innerW, innerH); hole.lineTo(innerW, -innerH); hole.closePath();
-      shape.holes.push(hole);
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 });
       geometries.add(geometry);
       return geometry;
     }
@@ -184,6 +177,14 @@ export function Flight() {
         ctx.beginPath(); ctx.moveTo(219, y); ctx.lineTo(238 + (i % 5) * 4, y);
         ctx.lineTo(263 - (i % 3) * 3, y + 5); ctx.lineTo(294, y + 5); ctx.stroke();
       }
+      ctx.fillStyle = '#061329'; ctx.fillRect(74, 137, 364, 66);
+      ctx.strokeStyle = '#9dbfff'; ctx.lineWidth = 1.5; ctx.strokeRect(74, 137, 364, 66);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e3edff'; ctx.font = '700 23px "IBM Plex Mono", monospace';
+      ctx.fillText('SOFTWARE SYSTEMS', 256, 165);
+      ctx.fillStyle = '#90b4ff'; ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.fillText('ALGORITHMS  /  AI  /  BACKEND', 256, 187);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#131e38'; ctx.fillRect(35, 249, 440, 9);
       ctx.strokeStyle = '#c4ddfa'; ctx.lineWidth = .7;
       for (let i = 0; i < 82; i++) {
@@ -232,6 +233,7 @@ export function Flight() {
     const GATE_FIRST = -14;
     const GATE_SPACING = 16;
     const gates = new THREE.Group();
+    gates.visible = false;
     const frameGeometry = frame(8.2, .48, .75);
     const innerGeometry = frame(7.1, .075, .14);
     const trimGeometry = frame(8.7, .045, .1);
@@ -278,141 +280,14 @@ export function Flight() {
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     gates.add(particles); geometries.add(particleGeometry); materials.push(particleMaterial);
 
-    // A cobalt memory module waiting beyond the last gate. It only enters the
-    // scene once the camera has cleared the tunnel, first inside the ASCII pass
-    // and then as a lit object while the die fills the lens.
-    const MEMORY_Z = -236;
-    const memoryChip = new THREE.Group();
-    memoryChip.position.z = MEMORY_Z;
-    memoryChip.visible = false;
-    const extraTextures: THREE.Texture[] = [];
-    const memGold = new THREE.MeshPhongMaterial({ color: 0x5d8cff, emissive: 0x132f96, specular: 0xe3edff, shininess: 120 });
-    const memBright = new THREE.MeshPhongMaterial({ color: 0xc4dcff, emissive: 0x2149c8, specular: 0xffffff, shininess: 150 });
-    const memBronze = new THREE.MeshPhongMaterial({ color: 0x25428c, emissive: 0x091538, specular: 0x9dbbff, shininess: 70 });
-    const memObsidian = new THREE.MeshPhongMaterial({ color: 0x0a1022, emissive: 0x03060f, specular: 0x4e72bc, shininess: 55 });
-    materials.push(memGold, memBright, memBronze, memObsidian);
-
-    boxes(memoryChip, memObsidian, [{ at: [0, 0, 0], size: [12.2, 7.8, .42] }]);
-    const memoryRim = new THREE.Mesh(rectFrame(11.4, 7.0, .62, .3), memGold);
-    memoryRim.position.z = .16; memoryChip.add(memoryRim);
-    const memoryDieRim = new THREE.Mesh(rectFrame(6.1, 3.55, .16, .16), memBright);
-    memoryDieRim.position.z = .33; memoryChip.add(memoryDieRim);
-    boxes(memoryChip, memBronze, [
-      { at: [-5.02, 2.55, .38], size: [.56, .5, .2] }, { at: [5.02, 2.55, .38], size: [.56, .5, .2] },
-      { at: [-5.02, -2.55, .38], size: [.56, .5, .2] }, { at: [5.02, -2.55, .38], size: [.56, .5, .2] },
-    ]);
-
-    const memPins: Box[] = [], memTraces: Box[] = [], memPads: Box[] = [], memModules: Box[] = [], memTops: Box[] = [];
-    for (let i = 0; i < 29; i++) {
-      const x = (i - 14) * .4;
-      for (const side of [-1, 1]) memPins.push({ at: [x, side * 4.04, .03], size: [.24, .46, .15] });
-    }
-    for (let i = 0; i < 17; i++) {
-      const y = (i - 8) * .4;
-      for (const side of [-1, 1]) memPins.push({ at: [side * 6.16, y, .03], size: [.46, .24, .15] });
-    }
-    for (let i = 0; i < 13; i++) {
-      const x = (i - 6) * .8;
-      for (const side of [-1, 1]) {
-        memTraces.push({ at: [x, side * 2.34, .245], size: [.045, .96, .035] });
-        memPads.push({ at: [x, side * 2.92, .27], size: [.15, .13, .1] });
-        if (i % 3 === 1) {
-          memModules.push({ at: [x + .24, side * 2.4, .32], size: [.34, .25, .16] });
-          memTops.push({ at: [x + .24, side * 2.53, .32], size: [.35, .04, .17] }, { at: [x + .24, side * 2.27, .32], size: [.35, .04, .17] });
-        }
-      }
-    }
-    for (let i = 0; i < 7; i++) {
-      const y = (i - 3) * .4;
-      for (const side of [-1, 1]) {
-        memTraces.push({ at: [side * 4.02, y, .245], size: [1.0, .045, .035] });
-        memPads.push({ at: [side * 4.64, y, .27], size: [.13, .15, .1] });
-      }
-    }
-    boxes(memoryChip, memGold, memPins);
-    boxes(memoryChip, memBright, memTraces); boxes(memoryChip, memBright, memPads);
-    boxes(memoryChip, memObsidian, memModules); boxes(memoryChip, memBright, memTops);
-
-    const memCanvas = document.createElement('canvas');
-    memCanvas.width = 1400; memCanvas.height = 776;
-    const memCtx = memCanvas.getContext('2d');
-    if (memCtx) {
-      const base = memCtx.createLinearGradient(0, 0, 1400, 776);
-      base.addColorStop(0, '#071228'); base.addColorStop(.48, '#040814'); base.addColorStop(1, '#0b1e46');
-      memCtx.fillStyle = base; memCtx.fillRect(0, 0, 1400, 776);
-      const memoryGlow = memCtx.createRadialGradient(700, 388, 50, 700, 388, 660);
-      memoryGlow.addColorStop(0, '#2553c8'); memoryGlow.addColorStop(.4, '#0d2052'); memoryGlow.addColorStop(1, '#030711');
-      memCtx.fillStyle = memoryGlow; memCtx.fillRect(0, 0, 1400, 776);
-      memCtx.globalAlpha = .52; memCtx.strokeStyle = '#6f9cff'; memCtx.lineWidth = 3;
-      for (let i = 0; i < 20; i++) {
-        const x = 54 + i * 69;
-        memCtx.beginPath();
-        memCtx.moveTo(x, i % 2 ? 24 : 752); memCtx.lineTo(x, i % 2 ? 70 + (i % 4) * 12 : 706 - (i % 4) * 12);
-        memCtx.lineTo(x + 24, i % 2 ? 94 + (i % 4) * 12 : 682 - (i % 4) * 12);
-        memCtx.stroke();
-      }
-      for (let i = 0; i < 10; i++) {
-        const y = 62 + i * 72;
-        memCtx.beginPath();
-        memCtx.moveTo(i % 2 ? 26 : 1374, y); memCtx.lineTo(i % 2 ? 72 + (i % 3) * 16 : 1328 - (i % 3) * 16, y);
-        memCtx.lineTo(i % 2 ? 96 + (i % 3) * 16 : 1304 - (i % 3) * 16, y + 22);
-        memCtx.stroke();
-      }
-      memCtx.globalAlpha = 1;
-      memCtx.strokeStyle = '#7ba7ff'; memCtx.lineWidth = 8; memCtx.strokeRect(20, 20, 1360, 736);
-      memCtx.lineWidth = 2; memCtx.strokeRect(38, 38, 1324, 700);
-      memCtx.fillStyle = '#8db4ff'; memCtx.font = '600 28px "IBM Plex Mono", monospace';
-      memCtx.textAlign = 'left'; memCtx.fillText('MEMORY  /  SELECTED WORK', 62, 88);
-      memCtx.textAlign = 'right'; memCtx.fillText('SP—05', 1338, 88);
-      memCtx.textAlign = 'center'; memCtx.textBaseline = 'middle';
-      if ('letterSpacing' in memCtx) (memCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '8px';
-      memCtx.font = '800 190px "Archivo Variable", "Archivo Narrow", Arial, sans-serif';
-      memCtx.shadowColor = '#3f7bff'; memCtx.shadowBlur = 34; memCtx.fillStyle = '#d9e8ff';
-      memCtx.fillText('PROJECTS', 700, 404);
-      memCtx.shadowBlur = 0; memCtx.globalAlpha = .32; memCtx.fillStyle = '#f4f8ff';
-      memCtx.fillText('PROJECTS', 700, 398);
-      memCtx.globalAlpha = 1;
-      if ('letterSpacing' in memCtx) (memCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
-      memCtx.fillStyle = '#7fa9ff';
-      for (let i = 0; i < 62; i++) memCtx.fillRect(72 + i * 20.5, 656, i % 4 === 0 ? 9 : 4, 37);
-    }
-    const memTexture = new THREE.CanvasTexture(memCanvas);
-    memTexture.colorSpace = THREE.SRGBColorSpace; extraTextures.push(memTexture);
-    const memDieMaterial = new THREE.MeshBasicMaterial({ map: memTexture });
-    const memDieGeometry = new THREE.PlaneGeometry(5.62, 3.1);
-    geometries.add(memDieGeometry); materials.push(memDieMaterial);
-    const memDie = new THREE.Mesh(memDieGeometry, memDieMaterial);
-    memDie.position.z = .47; memoryChip.add(memDie);
-
-    const haloCanvas = document.createElement('canvas'); haloCanvas.width = haloCanvas.height = 256;
-    const haloInk = haloCanvas.getContext('2d');
-    if (haloInk) {
-      const haloGlow = haloInk.createRadialGradient(128, 128, 0, 128, 128, 128);
-      haloGlow.addColorStop(0, 'rgba(96,150,255,.56)'); haloGlow.addColorStop(.34, 'rgba(52,106,255,.24)'); haloGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      haloInk.fillStyle = haloGlow; haloInk.fillRect(0, 0, 256, 256);
-    }
-    const haloTexture = new THREE.CanvasTexture(haloCanvas); extraTextures.push(haloTexture);
-    const haloMaterial = new THREE.SpriteMaterial({ map: haloTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
-    const halo = new THREE.Sprite(haloMaterial); halo.scale.set(22, 15, 1); halo.position.z = -1.1; memoryChip.add(halo);
-    materials.push(haloMaterial);
-
-    const dustPositions = new Float32Array(320 * 3);
-    let dustSeed = 1931;
-    const dustRandom = () => { dustSeed = (Math.imul(dustSeed, 1664525) + 1013904223) >>> 0; return dustSeed / 4294967296; };
-    for (let i = 0; i < 320; i++) dustPositions.set([(dustRandom() - .5) * 23, (dustRandom() - .5) * 15, (dustRandom() - .5) * 8], i * 3);
-    const dustGeometry = new THREE.BufferGeometry();
-    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dustMaterial = new THREE.PointsMaterial({ color: 0x9cbdff, size: .06, transparent: true, opacity: .78, depthWrite: false, blending: THREE.AdditiveBlending });
-    geometries.add(dustGeometry); materials.push(dustMaterial);
-    memoryChip.add(new THREE.Points(dustGeometry, dustMaterial));
-    scene.add(memoryChip);
+    const PROJECTS_Z = -236;
 
     const resolution = container.clientWidth < 650 ? .19 : .23;
     const ascii = new AsciiEffect(renderer, ' .,:;+=itfLCG08@', { resolution, invert: true });
     renderer.domElement.className = 'processor-canvas';
     ascii.domElement.className = 'processor-ascii';
     ascii.domElement.style.color = '#b8d2ff';
-    ascii.domElement.style.backgroundColor = '#06101f';
+    ascii.domElement.style.backgroundColor = '#101114';
     container.append(renderer.domElement, ascii.domElement);
     const measure = document.createElement('canvas').getContext('2d');
     let mobile = false;
@@ -455,14 +330,16 @@ export function Flight() {
     for (let i = 0; i < GATE_COUNT; i++) journey
       .to(travel, { z: -22 - i * GATE_SPACING, roll: i % 2 ? -.055 : .055, duration: .5, ease: 'sine.inOut' })
       .to(travel, { z: -25 - i * GATE_SPACING, duration: .28, ease: 'none' });
-    // Clear the last gate, let the ASCII pass dissolve, then travel the remaining
-    // distance to the cobalt memory chip and push the lens into its die.
+    // Clear the last gate, let the ASCII pass dissolve, and approach one title
+    // plane before the project reel takes over.
     journey
       .to(travel, { z: -184, blend: 0, mist: 1, roll: 0, duration: 1.15, ease: 'sine.inOut' })
       .to(travel, { z: -203, duration: 1, ease: 'sine.inOut' })
-      .to(travel, { z: -210, duration: .55, ease: 'sine.inOut' })
+      .to(travel, { z: -218, duration: .55, ease: 'sine.inOut' })
       .to(travel, { zoom: 1, duration: 1.15, ease: 'sine.inOut' })
-      .to(travel, { zoom: 1.04, duration: .35, ease: 'sine.inOut' });
+      .to(travel, { zoom: 1.04, duration: .35, ease: 'sine.inOut' })
+      // Hold on the single title card for a beat before the project reel covers it.
+      .to(travel, { zoom: 1.04, duration: 1.25, ease: 'none' });
     let visible = true, frameId = 0, last = 0;
     let pointerX = -10000, pointerY = -10000;
     const pointer = (event: PointerEvent) => {
@@ -495,26 +372,20 @@ export function Flight() {
       silicon.position.set(state.opening * 7, state.opening * 2, state.opening * .6);
       chip.visible = state.z < 18.4 && state.z > -.8;
       gates.visible = state.opening > .24;
-      memoryChip.visible = state.mist > .001 || state.zoom > 0;
+      story.style.setProperty('--project-word', smoothstep(-200, -218, state.z).toFixed(3));
 
-      // The final approach aims at the die face so the word PROJECTS fills the
-      // frame across aspect ratios, then the following credits section takes over.
+      // Frame the title plane across phone and desktop aspect ratios.
       let cameraZ = state.z;
       if (state.zoom > 0) {
         const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-        const aspect = Math.max(.32, camera.aspect);
-        const dieDistance = Math.min(8, Math.max(3.2, 2.42 / (aspect * Math.tan(halfFov))));
-        const targetZ = MEMORY_Z + .47 + dieDistance * (1 - .04 * Math.min(1, state.zoom));
-        cameraZ = -210 + (targetZ + 210) * Math.min(1, state.zoom);
+        const wordDistance = Math.max(6.5, 5.5 / Math.tan(halfFov));
+        const targetZ = PROJECTS_Z + wordDistance;
+        cameraZ = -218 + (targetZ + 218) * Math.min(1, state.zoom);
       }
       camera.position.set(0, (1 - state.opening) * (mobile ? -.7 : 1.0), cameraZ - (mobile ? (1 - state.opening) * 2.5 : 0));
       camera.rotation.set(0, 0, state.opening > .9 ? state.roll : 0);
 
       const seconds = time * .001;
-      const float = 1 - Math.min(1, state.zoom);
-      memoryChip.position.y = Math.sin(seconds * .42) * .14 * float;
-      memoryChip.rotation.set(Math.cos(seconds * .27) * .04 * float, Math.sin(seconds * .32) * .055 * float, 0);
-
       if (scene.fog instanceof THREE.Fog) {
         scene.fog.near = 24 + state.mist * 26;
         scene.fog.far = 85 + state.mist * 235;
@@ -537,7 +408,7 @@ export function Flight() {
       particleUniforms.uBreak.value = reduced ? 0 : Math.sin(Math.PI * state.opening) * .6;
       particleUniforms.uTime.value = reduced ? 0 : seconds;
       particleUniforms.uMotion.value = reduced ? 0 : 1;
-      renderer.setClearColor(0x06101f, state.blend > .05 ? 1 : 0);
+      renderer.setClearColor(0x000000, state.blend > .05 ? 1 : 0);
       renderer.domElement.style.opacity = String(1 - state.blend);
       ascii.domElement.style.opacity = String(state.blend);
       story.style.setProperty('--inside', String(state.blend));
@@ -556,12 +427,12 @@ export function Flight() {
       preference.removeEventListener('change', syncMotionPreference);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose());
-      extraTextures.forEach(texture => texture.dispose());
       scene.traverse(object => { if (object instanceof THREE.InstancedMesh) object.dispose(); });
       dieTexture.dispose(); renderer.dispose(); renderer.domElement.remove(); ascii.domElement.remove();
       story.style.removeProperty('--inside');
       story.style.removeProperty('--intro-out');
       story.style.removeProperty('--layer');
+      story.style.removeProperty('--project-word');
     };
   }, []);
 

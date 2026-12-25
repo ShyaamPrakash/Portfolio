@@ -18,6 +18,7 @@ export function chipParticles(root: THREE.Group) {
   const tint = new THREE.Color();
   const ice = new THREE.Color(0xb6d7ff);
   const siliconBlue = new THREE.Color(0x2868cd);
+  const deepBlue = new THREE.Color(0x244fa3);
   const base = new THREE.Color();
   const uvA = new THREE.Vector2(), uvB = new THREE.Vector2(), uvC = new THREE.Vector2();
   let seed = 8723;
@@ -80,8 +81,8 @@ export function chipParticles(root: THREE.Group) {
             const brightness = (texture.data[pixel] * .22 + texture.data[pixel + 1] * .68 + texture.data[pixel + 2] * .1) / 255;
             tint.copy(siliconBlue).lerp(ice, THREE.MathUtils.clamp((brightness - .12) * 2.1 + random() * .08, .08, .95));
           } else {
-            const dark = base.r + base.g + base.b < .24;
-            tint.copy(base).lerp(ice, dark ? .06 + random() * .07 : .13 + random() * .2);
+            const brightness = (base.r + base.g + base.b) / 3;
+            tint.copy(deepBlue).lerp(ice, .14 + brightness * .62 + random() * .14);
           }
           tint.multiplyScalar(.72 + Math.max(0, normal.z) * .28 + random() * .15);
           colors.push(tint.r, tint.g, tint.b);

@@ -46,9 +46,9 @@ export const journeyLayers: JourneyLayer[] = [
   },
   {
     index: '07',
-    kicker: 'SYSTEMS',
-    title: 'BunkMart · CanteenLedger',
-    detail: 'Campus marketplace · canteen operations and persistent records',
+    kicker: 'STUDENT RAG SYSTEM',
+    title: 'NotesBot',
+    detail: 'Student notes · semantic retrieval · FastAPI',
   },
   {
     index: '08',

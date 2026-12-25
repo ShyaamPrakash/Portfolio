@@ -25,6 +25,10 @@ export function FlightPortfolio({ projects, unavailable }: { projects: Project[]
           <div className="processor-static"><ProcessorMark /></div>
           <Flight />
           <NameSequence />
+          <div className="flight-projects-title" aria-hidden="true">
+            <span>PROJECTS</span>
+            <small>SELECTED WORK / SHYAAM P</small>
+          </div>
           <TunnelCaptions />
           <span className="scroll-cue" aria-hidden="true" />
         </div>

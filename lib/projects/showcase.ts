@@ -40,9 +40,12 @@ export const externalProjects: ShowcaseProject[] = [
   },
 ];
 
-const presentation: Record<number, { art: ShowcaseArt; accent: string; accentRgb: string; title?: string }> = {
+const presentation: Record<number, { art: ShowcaseArt; accent: string; accentRgb: string; title?: string; description?: string }> = {
   1478730355: { art: 'market', accent: '#86a9ff', accentRgb: '134 169 255' },
-  1458433471: { art: 'ledger', accent: '#bcc9df', accentRgb: '188 201 223' },
+  1458433471: {
+    art: 'generic', accent: '#86a9ff', accentRgb: '134 169 255', title: 'NotesBot',
+    description: 'A RAG system for students, built around searchable notes and semantic retrieval.',
+  },
   1261963863: { art: 'house', accent: '#8bd3e8', accentRgb: '139 211 232', title: 'House Price Estimator' },
 };
 
@@ -54,8 +57,8 @@ export function showcaseProject(project: Project): ShowcaseProject {
   };
   return {
     id: `repo-${project.github_repo_id}`,
-    title: project.display_title || look.title || project.name,
-    description: project.tagline || project.description || 'Selected work and experiments by Shyaam P.',
+    title: look.title || project.display_title || project.name,
+    description: look.description || project.tagline || project.description || 'Selected work and experiments by Shyaam P.',
     href: `/projects/${project.slug}`,
     external: false,
     linkLabel: 'View project',

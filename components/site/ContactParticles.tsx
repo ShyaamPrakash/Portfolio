@@ -10,7 +10,15 @@ type Particle = {
   size: number;
   seedX: number;
   seedY: number;
+  tone: number;
 };
+
+const CONTACT_BLUE = [
+  [36, 88, 220],
+  [58, 113, 252],
+  [103, 159, 255],
+  [172, 205, 255],
+] as const;
 
 export function ContactParticles() {
   const title = useRef<HTMLHeadingElement>(null);
@@ -81,6 +89,7 @@ export function ContactParticles() {
             dx: 0, dy: 0,
             seedX: (Math.random() - .5) * width * .16,
             seedY: (Math.random() - .5) * height * .28,
+            tone: Math.floor(Math.random() * CONTACT_BLUE.length),
           });
         }
       }
@@ -112,7 +121,7 @@ export function ContactParticles() {
         point.dx = targetX + (point.dx - targetX) * damping;
         point.dy = targetY + (point.dy - targetY) * damping;
         if (Math.abs(point.dx - targetX) + Math.abs(point.dy - targetY) > .1) settling = true;
-        const blue = point.size % 1 > .7;
+        const blue = CONTACT_BLUE[point.tone];
         const spread = scatter;
         const x = Math.round((point.x + point.dx + point.seedX * spread) * ratio);
         const y = Math.round((point.y + point.dy + point.seedY * spread) * ratio);
@@ -121,9 +130,9 @@ export function ContactParticles() {
         for (let row = y; row < y + size; row++) {
           for (let col = x; col < x + size; col++) {
             const offset = (row * stride + col) * 4;
-            data[offset] = blue ? 140 : 239;
-            data[offset + 1] = blue ? 187 : 245;
-            data[offset + 2] = 255;
+            data[offset] = blue[0];
+            data[offset + 1] = blue[1];
+            data[offset + 2] = blue[2];
             data[offset + 3] = 255 * (.78 + force * .22);
           }
         }
