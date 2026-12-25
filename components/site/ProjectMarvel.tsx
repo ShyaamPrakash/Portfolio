@@ -65,10 +65,10 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
         const position = travel * cards.length - index;
         const last = index === cards.length - 1;
         const enter = index === 0
-          ? .65 + .35 * smoothstep(0, .16, position)
-          : smoothstep(0, .24, position);
-        const exit = last ? smoothstep(.85, 1.18, position) : smoothstep(.72, 1.08, position);
-        const active = position >= .12 && (last ? position < 1.18 : position <= 1.12);
+          ? .72 + .28 * smoothstep(0, .3, position)
+          : smoothstep(0, .32, position);
+        const exit = last ? smoothstep(.82, 1.22, position) : smoothstep(.72, 1.08, position);
+        const active = position >= .06 && (last ? position < 1.22 : position <= 1.12);
         card.style.setProperty('--in', enter.toFixed(4));
         card.style.setProperty('--out', exit.toFixed(4));
         if (card.dataset.active !== String(active)) {

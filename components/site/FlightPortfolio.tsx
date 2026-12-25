@@ -7,6 +7,7 @@ import { ProcessorMark } from './ProcessorMark';
 import { ContactParticles } from './ContactParticles';
 import { NameSequence } from './NameSequence';
 import { ProjectMarvel } from './ProjectMarvel';
+import { ContactBridge } from './ContactBridge';
 import { TunnelCaptions } from './TunnelCaptions';
 import { AsciiField } from './AsciiField';
 
@@ -34,11 +35,7 @@ export function FlightPortfolio({ projects, unavailable }: { projects: Project[]
         </div>
       </div>
       <ProjectMarvel projects={projects} />
-      <div className="contact-bridge" aria-hidden="true">
-        <div className="contact-bridge-glow" />
-        <AsciiField variant="bridge" className="ascii-bridge-field" />
-        <span className="contact-bridge-line" />
-      </div>
+      <ContactBridge />
       <section id="contact" className="portfolio-contact">
         <AsciiField variant="contact" className="ascii-contact-field" />
         <ContactParticles />

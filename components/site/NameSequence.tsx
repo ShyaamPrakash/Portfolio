@@ -9,8 +9,7 @@ type Particle = {
   sy: number;
   mx: number;
   my: number;
-  gx: number;
-  gy: number;
+  delay: number;
   tx: number;
   ty: number;
   cx: number;
@@ -196,19 +195,15 @@ export function NameSequence() {
         const [mxBase, myBase] = markPoints[i % markPoints.length];
         const mx = mxBase + (rng() - .5) * 2.4;
         const my = myBase + (rng() - .5) * 2.4;
-        const corner = i % 4;
-        const along = .03 + rng() * .13;
-        const sx = corner === 0 || corner === 2 ? width * along : width * (1 - along);
-        const sy = corner < 2 ? height * .025 : height * .975;
-        const dx = mx - sx;
-        const dy = my - sy;
-        const bend = (corner % 2 ? 1 : -1) * (.07 + rng() * .05);
-        const gx = (sx + mx) * .5 - dy * bend;
-        const gy = (sy + my) * .5 + dx * bend;
+        const rail = i % 4;
+        const along = .08 + rng() * .84;
+        const sx = rail === 0 || rail === 2 ? width * along : rail === 1 ? width * .975 : width * .025;
+        const sy = rail === 1 || rail === 3 ? height * along : rail === 0 ? height * .025 : height * .975;
+        const delay = 260 + along * 900 + rail * 110;
         const awayAngle = Math.atan2(my - centerY, mx - centerX) - .48 - rng() * .45;
         const reach = (Math.hypot(tx - centerX, ty - centerY) + Math.hypot(mx - centerX, my - centerY)) * .28 + 28;
         return {
-          sx, sy, mx, my, gx, gy, tx, ty,
+          sx, sy, mx, my, delay, tx, ty,
           cx: centerX + Math.cos(awayAngle) * reach,
           cy: centerY + Math.sin(awayAngle) * reach * .8,
           orbitAngle: 0, orbitRx: 0, orbitRy: 0, orbitSpin: 0, orbitPhase: 0,
@@ -224,6 +219,9 @@ export function NameSequence() {
       const cornerPower = smoothstep(0, 520, elapsed) * (1 - smoothstep(1150, 1900, elapsed));
       stage.style.setProperty('--corner-power', cornerPower.toFixed(3));
       stage.style.setProperty('--mark-shadow', (1 - smoothstep(MORPH_START - 450, MORPH_START + 500, elapsed)).toFixed(3));
+      const charge = smoothstep(260, 2650, elapsed);
+      stage.style.setProperty('--mark-glow', `${10 + charge * 68}px`);
+      stage.style.setProperty('--mark-ink', `${Math.round(charge * 72)}%`);
       const morph = clamp01((elapsed - MORPH_START) / MORPH_TIME);
       const eased = easeInOutCubic(morph);
       const fade = 1 - smoothstep(MORPH_END, MORPH_END + FADE_TIME, elapsed);
@@ -239,13 +237,11 @@ export function NameSequence() {
         let alpha: number;
 
         if (entering) {
-          const gather = smoothstep(380, MARK_IN, elapsed);
-          const rest = 1 - gather;
-          x = rest * rest * particle.sx + 2 * rest * gather * particle.gx + gather * gather * particle.mx;
-          y = rest * rest * particle.sy + 2 * rest * gather * particle.gy + gather * gather * particle.my;
-          x += Math.sin(elapsed * .002 + particle.seed * 20) * .24 * gather;
-          y += Math.cos(elapsed * .002 + particle.seed * 17) * .24 * gather;
-          alpha = smoothstep(300, 980, elapsed) * (.48 + particle.seed * .11);
+          const travel = smoothstep(particle.delay, particle.delay + 1120, elapsed);
+          x = particle.sx + (particle.mx - particle.sx) * travel;
+          y = particle.sy + (particle.my - particle.sy) * travel;
+          const visible = smoothstep(particle.delay - 120, particle.delay + 160, elapsed);
+          alpha = visible * (.35 + travel * .3 + particle.seed * .08);
         } else {
           const inv = 1 - eased;
           const settle = Math.sin(Math.PI * eased);
@@ -353,6 +349,8 @@ export function NameSequence() {
       preference.removeEventListener('change', onPreference);
       stage.style.removeProperty('--corner-power');
       stage.style.removeProperty('--mark-shadow');
+      stage.style.removeProperty('--mark-glow');
+      stage.style.removeProperty('--mark-ink');
     };
   }, []);
 
