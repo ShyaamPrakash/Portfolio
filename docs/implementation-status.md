@@ -2,21 +2,26 @@
 
 ## Implemented in source
 
-- Responsive editorial homepage, authored contour geometry, lazy Three.js point field, accessible content and reduced-motion/pause controls.
-- Lenis/GSAP ticker integration, eased 280ms gallery feedback, touch/keyboard navigation and 48px minimum gallery targets.
-- Rive runtime integration with an SVG fallback, pending a real licensed asset.
+- One pinned native-scroll homepage journey: particle “S” → “SHYAAM P” → “Software Systems student” → cobalt chip → nine-gate ASCII tunnel → extra travel to a gold memory chip → zoom into “PROJECTS” → five-project Marvel-style credits → particle “Contact Me” with LinkedIn and GitHub links.
+- Five-project showcase: curated GitHub work (BunkMart, CanteenLedger, MLHousePricesEstimator shown as House Price Estimator) plus the curated live products MeowMic and Meridian.
+- Three.js flight scene, authored SVG artwork, reduced-motion static name/cards/contact fallback and no horizontal overflow at desktop and mobile widths.
 - Supabase OAuth callback, verified owner access, database RLS, private editor, search/filter, publication/order and editorial overrides.
 - Paginated GitHub sync, atomic durable snapshot replacement, default-hidden publication, safe URLs, public case studies, sitemap and robots.
-- Dependency-free unit tests plus Playwright checks prepared for desktop/mobile.
+- Dependency-free unit tests plus Playwright journey, reduced-motion, access and case-study checks for desktop and mobile.
+
+## Verified locally
+
+- `npm test` (six unit tests), `npm run typecheck`, `npm run build` and `npm run test:e2e` (eight desktop/mobile browser tests) pass.
+- Browser screenshots were reviewed at desktop and mobile widths across the name sequence, tunnel, gold chip zoom, every project card, contact and reduced-motion states.
 
 ## Not yet complete
 
-Registry access is blocked by this environment. Next.js and motion libraries are not installed. Production build, full typecheck, browser rendering, visual inspection and browser tests have not passed. Do not describe this as visually reviewed or production-ready.
-
-Supabase credentials and a real database were not provided. The migration, OAuth flow and RLS behavior need integration testing. No project has been published. Live GitHub inventory could not be fetched.
+Supabase credentials and a real database were not provided. The migration, OAuth flow and RLS behavior still need integration testing against a configured project. The public fallback remains active when Supabase variables are absent, and new GitHub repositories stay hidden until approved. Live GitHub inventory and production deployment were not exercised.
 
 Remaining plan features: scheduled metadata refresh, curated media uploads/preview, drag ordering (numeric order is available), richer case-study Markdown, a validated Rive state-machine asset, original-reference comparison, OpenGraph artwork and real-device performance checks. Vercel deployment has not occurred.
 
+The LinkedIn URL (`linkedin.com/in/shyaam-p-975a08365`) was inferred and needs owner confirmation before launch.
+
 ## Motion interpretation
 
-Feedback uses a restrained pressed squash, short gallery displacement/rotation and eased settling. The hero supplies curved 3D movement and depth. Important content starts visible; animation never gates interaction. Frequent admin edits have immediate pending/saved feedback without decorative movement. Optional secondary motion yields to the principal action and the user's motion preference.
+The homepage uses native scrolling with GSAP ScrollTrigger and a Three.js scene. Project credits use scroll-driven opacity/transform tracks with per-card `inert` handling so only the active card is interactive; reduced motion swaps in a static name lockup, stacked project list and solid contact heading. Important project actions and contact links remain ordinary links, and animation never prevents reaching Project or Admin routes. Admin feedback remains brief and non-decorative.

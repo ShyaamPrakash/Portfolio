@@ -17,7 +17,7 @@ GitHub public repositories are synchronized into persistent storage. New project
 plan.md contains supplied resume facts and visual-reference descriptions. Original screenshots, PDF, project media, Supabase configuration and a licensed Rive asset are absent. No unverified professional experience, proficiency, public email or availability claims may be added.
 
 ## Brand Commitments
-Dark editorial opening with oversized typography and a detailed cobalt silicon die, transitioning into a graphite ASCII processor tunnel. Four personal learning chapters lead into a vertical visual project gallery and graphite contact section. Preserve native scrolling and short, accessible interactions.
+Dark editorial opening with a particle-built “S” that assembles the name and “Software Systems student”, then a detailed cobalt silicon die. Native scrolling descends into a nine-gate graphite ASCII tunnel, travels on to a gold memory chip whose die reads “PROJECTS”, and opens a cinematic five-project credits sequence (BunkMart, CanteenLedger, House Price Estimator, MeowMic, Meridian). A particle “Contact Me” finale sits above LinkedIn and GitHub links. Preserve native scrolling and short, accessible interactions.
 ## Accessibility & Inclusion
 Keyboard and touch navigation, readable contrast, reduced-motion equivalents and a static WebGL fallback are required. Content remains visible before animation initializes.
 

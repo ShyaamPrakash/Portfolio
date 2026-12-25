@@ -12,14 +12,14 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Without Supabase variables, the public site fetches only the owner-approved GitHub fallback selection (BunkMart, CanteenLedger, MLHousePricesEstimator). The admin login explains configuration. New repositories stay hidden until approved.
+Open http://localhost:3000. Without Supabase variables, the public site fetches only the owner-approved GitHub fallback selection (BunkMart, CanteenLedger, MLHousePricesEstimator, presented as House Price Estimator) and appends the two curated live products, MeowMic and Meridian. The admin login explains configuration. New repositories stay hidden until approved.
 
 ```sh
-npm test           # dependency-free publication and URL safety tests
+npm test           # dependency-free publication, URL safety and showcase tests
 npm run typecheck  # TypeScript, after installation
 npm run build      # production Next.js build
 npx playwright install chromium webkit
-npm run test:e2e   # desktop/mobile navigation, access and screenshots
+npm run test:e2e   # desktop/mobile access, motion and journey checks
 ```
 
 Dependency ranges are provisional because registry access was blocked during implementation. Install, review resolved versions, run checks and commit the generated lockfile before deployment. No lockfile is fabricated.
@@ -43,7 +43,7 @@ This first implementation uses owner-triggered sync. Until another successful sy
 
 ## Motion and assets
 
-The portfolio uses native scrolling with GSAP ScrollTrigger and a Three.js processor scene. The ASCII tunnel opens into a full-screen project reel. The contact heading uses canvas particles that follow scrolling and pointer movement. With reduced motion, the processor, project artwork and contact text stay static.
+The homepage is one pinned journey driven by native scroll, GSAP ScrollTrigger and a Three.js scene. A particle-built “S” assembles “SHYAAM P”, the lockup solidifies with “Software Systems student”, and scrolling descends into the cobalt chip. Its points burst into nine ASCII tunnel gates; past the last gate the camera travels on to a gold memory chip whose die zooms until “PROJECTS” fills the frame. A scroll-driven credits sequence then introduces five projects: the curated GitHub projects (BunkMart, CanteenLedger, House Price Estimator) plus two live products, MeowMic and Meridian. The particle “Contact Me.” finale sits above LinkedIn and GitHub links. With reduced motion, the name lockup, artwork cards and contact copy remain static and readable.
 
 Supply a licensed `.riv` in `public/rive/`, set `NEXT_PUBLIC_RIVE_SRC=/rive/your-file.riv` and its state machine name, then rebuild. Until then the signal emblem uses an authored SVG. The Rive integration is present but no valid asset was available to validate it.
 

@@ -24,7 +24,7 @@ export function Flight() {
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(0x000000, 24, 85);
-    const camera = new THREE.PerspectiveCamera(46, 1, .1, 160);
+    const camera = new THREE.PerspectiveCamera(46, 1, .1, 420);
     const metal = new THREE.MeshPhongMaterial({ color: 0x838994, shininess: 80, specular: 0xffffff });
     const signal = new THREE.MeshPhongMaterial({ color: 0x244bff, emissive: 0x1939bf, shininess: 110 });
     const trace = new THREE.MeshBasicMaterial({ color: 0xa9c8ff });
@@ -51,6 +51,17 @@ export function Flight() {
       hole.moveTo(-inner, -inner); hole.lineTo(-inner, inner); hole.lineTo(inner, inner); hole.lineTo(inner, -inner); hole.closePath();
       shape.holes.push(hole);
       const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .055, bevelSize: .055, bevelSegments: 2 });
+      geometries.add(geometry);
+      return geometry;
+    }
+    function rectFrame(width: number, height: number, thickness: number, depth: number) {
+      const outerW = width / 2, outerH = height / 2, innerW = outerW - thickness, innerH = outerH - thickness;
+      const shape = new THREE.Shape();
+      shape.moveTo(-outerW, -outerH); shape.lineTo(outerW, -outerH); shape.lineTo(outerW, outerH); shape.lineTo(-outerW, outerH); shape.closePath();
+      const hole = new THREE.Path();
+      hole.moveTo(-innerW, -innerH); hole.lineTo(-innerW, innerH); hole.lineTo(innerW, innerH); hole.lineTo(innerW, -innerH); hole.closePath();
+      shape.holes.push(hole);
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 });
       geometries.add(geometry);
       return geometry;
     }
@@ -214,14 +225,17 @@ export function Flight() {
     chip.add(silicon);
     scene.add(chip);
 
+    const GATE_COUNT = 9;
+    const GATE_FIRST = -14;
+    const GATE_SPACING = 16;
     const gates = new THREE.Group();
     const frameGeometry = frame(8.2, .48, .75);
     const innerGeometry = frame(7.1, .075, .14);
     const trimGeometry = frame(8.7, .045, .1);
-    for (let layer = 0; layer < 6; layer++) {
+    for (let layer = 0; layer < GATE_COUNT; layer++) {
       const gate = new THREE.Group();
-      gate.position.z = -8 - layer * 15;
-      gate.rotation.z = [-.12, .18, -.24, .34, -.1, .2][layer];
+      gate.position.z = GATE_FIRST - layer * GATE_SPACING;
+      gate.rotation.z = [-.12, .18, -.24, .34, -.1, .2, -.16, .26, -.08][layer];
       gate.add(new THREE.Mesh(frameGeometry, metal));
       const inner = new THREE.Mesh(innerGeometry, trace); inner.position.z = .83; gate.add(inner);
       const trim = new THREE.Mesh(trimGeometry, trace); trim.position.z = -.2; gate.add(trim);
@@ -232,7 +246,7 @@ export function Flight() {
           contacts.push({ at: [p, side * 4.07, 1], size: [.13, .25, .25] },
             { at: [side * 4.07, p, 1], size: [.25, .13, .25] });
         }
-        for (const x of [-3.3, 3.3]) wires.push({ at: [x, side * 3.3, -7], size: [.025, .025, 14] });
+        for (const x of [-3.3, 3.3]) wires.push({ at: [x, side * 3.3, -8], size: [.025, .025, 16] });
         if (layer % 3 === 0) {
           for (let i = 0; i < 7; i++) modules.push({ at: [side * 4.65, (i - 3) * 1.1, .4], size: [.85, .72, .65] });
         } else if (layer % 3 === 1) {
@@ -249,17 +263,146 @@ export function Flight() {
       gates.add(gate);
     }
     scene.add(gates);
-    const particlePositions = new Float32Array(450 * 3);
-    for (let i = 0; i < 450; i++) {
+    const particlePositions = new Float32Array(980 * 3);
+    for (let i = 0; i < 980; i++) {
       const angle = i * 2.399963;
       const radius = 4.7 + (i % 9) * .22;
-      particlePositions.set([Math.cos(angle) * radius, Math.sin(angle) * radius, -7 - (i * 13.7) % 80], i * 3);
+      particlePositions.set([Math.cos(angle) * radius, Math.sin(angle) * radius, -10 - (i * 13.7) % 178], i * 3);
     }
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
     const particleMaterial = new THREE.PointsMaterial({ color: 0x779bdd, size: .045, transparent: true, opacity: .55 });
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     gates.add(particles); geometries.add(particleGeometry); materials.push(particleMaterial);
+
+    // A gold memory module waiting beyond the last gate. It only enters the
+    // scene once the camera has cleared the tunnel, first inside the ASCII pass
+    // and then as a lit object while the die fills the lens.
+    const MEMORY_Z = -236;
+    const memoryChip = new THREE.Group();
+    memoryChip.position.z = MEMORY_Z;
+    memoryChip.visible = false;
+    const extraTextures: THREE.Texture[] = [];
+    const memGold = new THREE.MeshPhongMaterial({ color: 0xe9ae45, emissive: 0x3b2205, specular: 0xfff1c7, shininess: 120 });
+    const memBright = new THREE.MeshPhongMaterial({ color: 0xffdc91, emissive: 0x3d2707, specular: 0xffffff, shininess: 150 });
+    const memBronze = new THREE.MeshPhongMaterial({ color: 0x6d4419, emissive: 0x130b02, specular: 0xffcc88, shininess: 70 });
+    const memObsidian = new THREE.MeshPhongMaterial({ color: 0x15110d, emissive: 0x050301, specular: 0x8d6a34, shininess: 55 });
+    materials.push(memGold, memBright, memBronze, memObsidian);
+
+    boxes(memoryChip, memObsidian, [{ at: [0, 0, 0], size: [12.2, 7.8, .42] }]);
+    const memoryRim = new THREE.Mesh(rectFrame(11.4, 7.0, .62, .3), memGold);
+    memoryRim.position.z = .16; memoryChip.add(memoryRim);
+    const memoryDieRim = new THREE.Mesh(rectFrame(6.1, 3.55, .16, .16), memBright);
+    memoryDieRim.position.z = .33; memoryChip.add(memoryDieRim);
+    boxes(memoryChip, memBronze, [
+      { at: [-5.02, 2.55, .38], size: [.56, .5, .2] }, { at: [5.02, 2.55, .38], size: [.56, .5, .2] },
+      { at: [-5.02, -2.55, .38], size: [.56, .5, .2] }, { at: [5.02, -2.55, .38], size: [.56, .5, .2] },
+    ]);
+
+    const memPins: Box[] = [], memTraces: Box[] = [], memPads: Box[] = [], memModules: Box[] = [], memTops: Box[] = [];
+    for (let i = 0; i < 29; i++) {
+      const x = (i - 14) * .4;
+      for (const side of [-1, 1]) memPins.push({ at: [x, side * 4.04, .03], size: [.24, .46, .15] });
+    }
+    for (let i = 0; i < 17; i++) {
+      const y = (i - 8) * .4;
+      for (const side of [-1, 1]) memPins.push({ at: [side * 6.16, y, .03], size: [.46, .24, .15] });
+    }
+    for (let i = 0; i < 13; i++) {
+      const x = (i - 6) * .8;
+      for (const side of [-1, 1]) {
+        memTraces.push({ at: [x, side * 2.34, .245], size: [.045, .96, .035] });
+        memPads.push({ at: [x, side * 2.92, .27], size: [.15, .13, .1] });
+        if (i % 3 === 1) {
+          memModules.push({ at: [x + .24, side * 2.4, .32], size: [.34, .25, .16] });
+          memTops.push({ at: [x + .24, side * 2.53, .32], size: [.35, .04, .17] }, { at: [x + .24, side * 2.27, .32], size: [.35, .04, .17] });
+        }
+      }
+    }
+    for (let i = 0; i < 7; i++) {
+      const y = (i - 3) * .4;
+      for (const side of [-1, 1]) {
+        memTraces.push({ at: [side * 4.02, y, .245], size: [1.0, .045, .035] });
+        memPads.push({ at: [side * 4.64, y, .27], size: [.13, .15, .1] });
+      }
+    }
+    boxes(memoryChip, memGold, memPins);
+    boxes(memoryChip, memBright, memTraces); boxes(memoryChip, memBright, memPads);
+    boxes(memoryChip, memObsidian, memModules); boxes(memoryChip, memBright, memTops);
+
+    const memCanvas = document.createElement('canvas');
+    memCanvas.width = 1400; memCanvas.height = 776;
+    const memCtx = memCanvas.getContext('2d');
+    if (memCtx) {
+      const base = memCtx.createLinearGradient(0, 0, 1400, 776);
+      base.addColorStop(0, '#211607'); base.addColorStop(.48, '#0b0805'); base.addColorStop(1, '#281a08');
+      memCtx.fillStyle = base; memCtx.fillRect(0, 0, 1400, 776);
+      const memoryGlow = memCtx.createRadialGradient(700, 388, 50, 700, 388, 660);
+      memoryGlow.addColorStop(0, '#8a5717'); memoryGlow.addColorStop(.4, '#33200a'); memoryGlow.addColorStop(1, '#090603');
+      memCtx.fillStyle = memoryGlow; memCtx.fillRect(0, 0, 1400, 776);
+      memCtx.globalAlpha = .52; memCtx.strokeStyle = '#d59d45'; memCtx.lineWidth = 3;
+      for (let i = 0; i < 20; i++) {
+        const x = 54 + i * 69;
+        memCtx.beginPath();
+        memCtx.moveTo(x, i % 2 ? 24 : 752); memCtx.lineTo(x, i % 2 ? 70 + (i % 4) * 12 : 706 - (i % 4) * 12);
+        memCtx.lineTo(x + 24, i % 2 ? 94 + (i % 4) * 12 : 682 - (i % 4) * 12);
+        memCtx.stroke();
+      }
+      for (let i = 0; i < 10; i++) {
+        const y = 62 + i * 72;
+        memCtx.beginPath();
+        memCtx.moveTo(i % 2 ? 26 : 1374, y); memCtx.lineTo(i % 2 ? 72 + (i % 3) * 16 : 1328 - (i % 3) * 16, y);
+        memCtx.lineTo(i % 2 ? 96 + (i % 3) * 16 : 1304 - (i % 3) * 16, y + 22);
+        memCtx.stroke();
+      }
+      memCtx.globalAlpha = 1;
+      memCtx.strokeStyle = '#f1c36a'; memCtx.lineWidth = 8; memCtx.strokeRect(20, 20, 1360, 736);
+      memCtx.lineWidth = 2; memCtx.strokeRect(38, 38, 1324, 700);
+      memCtx.fillStyle = '#d7a650'; memCtx.font = '600 28px "IBM Plex Mono", monospace';
+      memCtx.textAlign = 'left'; memCtx.fillText('MEMORY  /  SELECTED WORK', 62, 88);
+      memCtx.textAlign = 'right'; memCtx.fillText('SP—05', 1338, 88);
+      memCtx.textAlign = 'center'; memCtx.textBaseline = 'middle';
+      if ('letterSpacing' in memCtx) (memCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '8px';
+      memCtx.font = '800 190px "Archivo Variable", "Archivo Narrow", Arial, sans-serif';
+      memCtx.shadowColor = '#ffb347'; memCtx.shadowBlur = 34; memCtx.fillStyle = '#ffd57d';
+      memCtx.fillText('PROJECTS', 700, 404);
+      memCtx.shadowBlur = 0; memCtx.globalAlpha = .28; memCtx.fillStyle = '#fff4d6';
+      memCtx.fillText('PROJECTS', 700, 398);
+      memCtx.globalAlpha = 1;
+      if ('letterSpacing' in memCtx) (memCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
+      memCtx.fillStyle = '#d7a650';
+      for (let i = 0; i < 62; i++) memCtx.fillRect(72 + i * 20.5, 656, i % 4 === 0 ? 9 : 4, 37);
+    }
+    const memTexture = new THREE.CanvasTexture(memCanvas);
+    memTexture.colorSpace = THREE.SRGBColorSpace; extraTextures.push(memTexture);
+    const memDieMaterial = new THREE.MeshBasicMaterial({ map: memTexture });
+    const memDieGeometry = new THREE.PlaneGeometry(5.62, 3.1);
+    geometries.add(memDieGeometry); materials.push(memDieMaterial);
+    const memDie = new THREE.Mesh(memDieGeometry, memDieMaterial);
+    memDie.position.z = .47; memoryChip.add(memDie);
+
+    const haloCanvas = document.createElement('canvas'); haloCanvas.width = haloCanvas.height = 256;
+    const haloInk = haloCanvas.getContext('2d');
+    if (haloInk) {
+      const haloGlow = haloInk.createRadialGradient(128, 128, 0, 128, 128, 128);
+      haloGlow.addColorStop(0, 'rgba(255,196,96,.5)'); haloGlow.addColorStop(.34, 'rgba(229,151,45,.22)'); haloGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      haloInk.fillStyle = haloGlow; haloInk.fillRect(0, 0, 256, 256);
+    }
+    const haloTexture = new THREE.CanvasTexture(haloCanvas); extraTextures.push(haloTexture);
+    const haloMaterial = new THREE.SpriteMaterial({ map: haloTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
+    const halo = new THREE.Sprite(haloMaterial); halo.scale.set(22, 15, 1); halo.position.z = -1.1; memoryChip.add(halo);
+    materials.push(haloMaterial);
+
+    const dustPositions = new Float32Array(180 * 3);
+    let dustSeed = 1931;
+    const dustRandom = () => { dustSeed = (Math.imul(dustSeed, 1664525) + 1013904223) >>> 0; return dustSeed / 4294967296; };
+    for (let i = 0; i < 180; i++) dustPositions.set([(dustRandom() - .5) * 22, (dustRandom() - .5) * 14, (dustRandom() - .5) * 7], i * 3);
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMaterial = new THREE.PointsMaterial({ color: 0xffd182, size: .06, transparent: true, opacity: .72, depthWrite: false, blending: THREE.AdditiveBlending });
+    geometries.add(dustGeometry); materials.push(dustMaterial);
+    memoryChip.add(new THREE.Points(dustGeometry, dustMaterial));
+    scene.add(memoryChip);
 
     const resolution = container.clientWidth < 650 ? .2 : .26;
     const ascii = new AsciiEffect(renderer, ' .,:;+=itfLCG08@', { resolution, invert: true });
@@ -270,7 +413,7 @@ export function Flight() {
     container.append(renderer.domElement, ascii.domElement);
     const measure = document.createElement('canvas').getContext('2d');
     let mobile = false;
-    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0 };
+    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0, intro: 0 };
     const resize = () => {
       const { width, height } = container.getBoundingClientRect();
       mobile = width < 650;
@@ -295,22 +438,26 @@ export function Flight() {
     const observer = new ResizeObserver(resize); observer.observe(container);
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     gsap.registerPlugin(ScrollTrigger);
-    const transition = story.querySelector('.project-transition');
     const journey = gsap.timeline({ scrollTrigger: {
-      trigger: story, start: 'top top', endTrigger: transition ?? story,
-      end: transition ? 'top top' : 'bottom bottom', scrub: .2,
+      trigger: story, start: 'top top', end: 'bottom bottom', scrub: .25,
     } });
-    journey.to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, opening: .35, duration: .6, ease: 'sine.inOut' })
-      .to(travel, { z: 2.4, opening: 1, blend: 1, duration: .4, ease: 'sine.inOut' })
-      .to(travel, { z: -7, duration: .65, ease: 'sine.inOut' })
+    // The name lockup lifts away before the camera arrives at the cobalt chip.
+    journey.to(travel, { intro: 1, duration: .3, ease: 'none' }, 0)
+      .to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, duration: .85, ease: 'sine.inOut' }, 0)
+      .to(travel, { z: 2.4, opening: 1, blend: 1, duration: .55, ease: 'sine.inOut' })
+      .to(travel, { z: -7, duration: .45, ease: 'sine.inOut' })
       .to(travel, { z: -13, duration: .35, ease: 'none' });
-    for (let i = 0; i < 4; i++) journey
-      .to(travel, { z: -18 - i * 15, roll: i % 2 ? -.055 : .055, duration: .58, ease: 'sine.inOut' })
-      .to(travel, { z: -21 - i * 15, duration: .42, ease: 'none' });
-    // Move through the last gate as the separate project introduction opens.
-    if (story.dataset.projects === 'true') {
-      journey.to(travel, { z: -82, roll: 0, duration: 1.2, ease: 'sine.inOut' });
-    }
+    for (let i = 0; i < GATE_COUNT; i++) journey
+      .to(travel, { z: -22 - i * GATE_SPACING, roll: i % 2 ? -.055 : .055, duration: .5, ease: 'sine.inOut' })
+      .to(travel, { z: -25 - i * GATE_SPACING, duration: .28, ease: 'none' });
+    // Clear the last gate, let the ASCII pass dissolve, then travel the remaining
+    // distance to the gold memory chip and push the lens into its die.
+    journey
+      .to(travel, { z: -184, blend: 0, mist: 1, roll: 0, duration: 1.15, ease: 'sine.inOut' })
+      .to(travel, { z: -203, duration: 1, ease: 'sine.inOut' })
+      .to(travel, { z: -210, duration: .55, ease: 'sine.inOut' })
+      .to(travel, { zoom: 1, duration: 1.15, ease: 'sine.inOut' })
+      .to(travel, { zoom: 1.04, duration: .35, ease: 'sine.inOut' });
     let visible = true, frameId = 0, last = 0;
     let pointerX = -10000, pointerY = -10000;
     const pointer = (event: PointerEvent) => {
@@ -333,18 +480,43 @@ export function Flight() {
       frameId = requestAnimationFrame(draw);
       if (!visible || document.hidden || time - last < (mobile ? 50 : 40) || (preference.matches && !needsDraw)) return;
       last = time; needsDraw = false;
-      // The pinned project title completely covers the tunnel during its hold.
-      if (!preference.matches && transition && transition.getBoundingClientRect().top <= 0) return;
-      const state = preference.matches ? { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0 } : travel;
+      const reduced = preference.matches;
+      const state = reduced
+        ? { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0, intro: 0 }
+        : travel;
+      story.style.setProperty('--intro-out', state.intro.toFixed(3));
       chip.rotation.set(state.tilt, state.yaw, state.roll);
       silicon.position.set(state.opening * 7, state.opening * 2, state.opening * .6);
-      chip.visible = state.z > -.8;
+      chip.visible = state.z < 18.4 && state.z > -.8;
       gates.visible = state.opening > .24;
-      camera.position.set(0, (1 - state.opening) * (mobile ? -.7 : 1.0), state.z - (mobile ? (1 - state.opening) * 2.5 : 0));
+      memoryChip.visible = state.mist > .001 || state.zoom > 0;
+
+      // The final approach aims at the die face so the word PROJECTS fills the
+      // frame across aspect ratios, then the following credits section takes over.
+      let cameraZ = state.z;
+      if (state.zoom > 0) {
+        const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+        const aspect = Math.max(.32, camera.aspect);
+        const dieDistance = Math.min(8, Math.max(3.2, 2.42 / (aspect * Math.tan(halfFov))));
+        const targetZ = MEMORY_Z + .47 + dieDistance * (1 - .04 * Math.min(1, state.zoom));
+        cameraZ = -210 + (targetZ + 210) * Math.min(1, state.zoom);
+      }
+      camera.position.set(0, (1 - state.opening) * (mobile ? -.7 : 1.0), cameraZ - (mobile ? (1 - state.opening) * 2.5 : 0));
       camera.rotation.set(0, 0, state.opening > .9 ? state.roll : 0);
+
+      const seconds = time * .001;
+      const float = 1 - Math.min(1, state.zoom);
+      memoryChip.position.y = Math.sin(seconds * .42) * .14 * float;
+      memoryChip.rotation.set(Math.cos(seconds * .27) * .04 * float, Math.sin(seconds * .32) * .055 * float, 0);
+
+      if (scene.fog instanceof THREE.Fog) {
+        scene.fog.near = 24 + state.mist * 26;
+        scene.fog.far = 85 + state.mist * 235;
+      }
+
       const rect = container.getBoundingClientRect();
       const ratio = particleUniforms.uPixelRatio.value;
-      const interactive = !preference.matches && !mobile && state.opening < .12;
+      const interactive = !reduced && !mobile && state.opening < .12;
       const hovering = interactive && pointerX >= rect.left && pointerX <= rect.right &&
         pointerY >= rect.top && pointerY <= rect.bottom;
       if (hovering) {
@@ -354,11 +526,11 @@ export function Flight() {
         if (particleUniforms.uHover.value < .05) current.set(targetX, targetY);
         else current.set(current.x + (targetX - current.x) * .45, current.y + (targetY - current.y) * .45);
       }
-      particleUniforms.uHover.value = preference.matches ? 0 :
+      particleUniforms.uHover.value = reduced ? 0 :
         particleUniforms.uHover.value + ((hovering ? 1 : 0) - particleUniforms.uHover.value) * .32;
-      particleUniforms.uBreak.value = preference.matches ? 0 : Math.sin(Math.PI * state.opening) * .6;
-      particleUniforms.uTime.value = preference.matches ? 0 : time / 1000;
-      particleUniforms.uMotion.value = preference.matches ? 0 : 1;
+      particleUniforms.uBreak.value = reduced ? 0 : Math.sin(Math.PI * state.opening) * .6;
+      particleUniforms.uTime.value = reduced ? 0 : seconds;
+      particleUniforms.uMotion.value = reduced ? 0 : 1;
       renderer.setClearColor(0x000000, state.blend > .05 ? 1 : 0);
       renderer.domElement.style.opacity = String(1 - state.blend);
       ascii.domElement.style.opacity = String(state.blend);
@@ -378,9 +550,11 @@ export function Flight() {
       preference.removeEventListener('change', syncMotionPreference);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose());
+      extraTextures.forEach(texture => texture.dispose());
       scene.traverse(object => { if (object instanceof THREE.InstancedMesh) object.dispose(); });
       dieTexture.dispose(); renderer.dispose(); renderer.domElement.remove(); ascii.domElement.remove();
       story.style.removeProperty('--inside');
+      story.style.removeProperty('--intro-out');
     };
   }, []);
 

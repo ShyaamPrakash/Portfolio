@@ -1,22 +1,28 @@
 import { test, expect } from '@playwright/test';
 
-test('portfolio exposes the story and projects without horizontal overflow', async ({ page }) => {
+test('reduced motion presents the name, five projects and working case-study routes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('SHYAAM');
-  await expect(page.locator('[data-system-part]')).toHaveCount(4);
-  await page.getByRole('link', { name: 'Explore my work', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('SHYAAM P');
+  await expect(page.getByText('Software Systems student', { exact: true })).toBeVisible();
+  await expect(page.locator('.name-lockup').locator('h1, p')).toHaveCount(2);
+  await expect(page.locator('.processor-stage').getByText(/PSG College|Explore my work|Scroll to enter|I like understanding/)).toHaveCount(0);
+
+  const cards = page.locator('.marvel-card');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator('h3')).toHaveText(['BunkMart', 'CanteenLedger', 'House Price Estimator', 'MeowMic', 'Meridian']);
+  const links = page.locator('.marvel-link');
+  await expect(links).toHaveCount(5);
+  await expect(links.nth(3)).toHaveAttribute('href', 'https://meowmic.onrender.com');
+  await expect(links.nth(4)).toHaveAttribute('href', 'https://meridian.shyaamcompsci.workers.dev/login');
+
+  const href = await links.first().getAttribute('href');
+  await links.first().click();
+  await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('BunkMart');
+  await expect(page.getByRole('link', { name: 'Read the source' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to selected work' }).click();
   await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator('#work')).toBeInViewport();
-  const cards = page.locator('.gallery-link');
-  if (await cards.count()) {
-    const href = await cards.first().getAttribute('href');
-    await cards.first().click();
-    await expect(page).toHaveURL(new RegExp(href! + '$'));
-    await expect(page.getByRole('link', { name: 'Read the source' })).toBeVisible();
-    await page.getByRole('link', { name: 'Back to selected work' }).click();
-    await expect(page).toHaveURL(/#work$/);
-  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -27,62 +33,92 @@ test('anonymous visitors cannot enter the console or unknown projects', async ({
   expect(response?.status()).toBe(404);
 });
 
-test('the processor follows system motion preferences without a floating control', async ({ page }) => {
+test('the flight follows system motion preferences without a floating control', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  const story = page.locator('.processor-story');
   const stage = page.locator('.processor-stage');
+  const name = page.locator('.name-sequence');
   const control = page.getByRole('button', { name: /^(pause|resume) motion$/i });
+  await expect(story).toHaveCSS('height', /^\d+(\.\d+)?px$/);
+  const storyHeight = await story.evaluate(node => node.getBoundingClientRect().height);
+  const viewportHeight = page.viewportSize()!.height;
+  expect(storyHeight).toBeGreaterThan(viewportHeight * 7.5);
   await expect(stage).toHaveCSS('position', 'sticky');
   await expect(control).toHaveCount(0);
+  await expect(name).toHaveAttribute('data-phase', 'solid', { timeout: 8000 });
+  await expect(name.locator('h1')).toHaveText('SHYAAM P');
+  await expect(name.getByText('Software Systems student')).toBeVisible();
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(stage).toHaveCSS('position', 'absolute');
+  await expect(stage).toHaveCSS('position', 'relative');
+  await expect(page.locator('.processor-render')).toBeHidden();
   await expect(page.locator('.particle-title canvas')).toBeHidden();
-  await expect(control).toHaveCount(0);
+  await expect(name).toHaveAttribute('data-phase', 'solid');
+
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(stage).toHaveCSS('position', 'sticky');
   await expect(page.locator('.particle-title canvas')).toBeVisible();
+  await expect(control).toHaveCount(0);
 });
 
-test('project frames fill the viewport in both scroll directions', async ({ page }) => {
+test('the chip travels into a long tunnel, zooms into a gold PROJECTS die and opens the credits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Explore my work' }).click();
-  const panels = page.locator('.project-panel');
-  const count = await panels.count();
-  if (!count) {
-    await expect(page.locator('.work-empty')).toBeInViewport();
-    return;
+  const story = page.locator('.processor-story');
+  const geometry = await story.evaluate(node => ({
+    top: node.getBoundingClientRect().top + scrollY,
+    height: node.getBoundingClientRect().height,
+  }));
+  const viewport = page.viewportSize()!;
+  const travel = geometry.height - viewport.height;
+
+  // The name fades before the cobalt chip fills the frame and the ASCII tunnel runs.
+  await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .035);
+  await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--intro-out')))).toBeGreaterThan(.98);
+  await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .2);
+  await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--inside')))).toBeGreaterThan(.95);
+  await expect.poll(async () => Number(await page.locator('.processor-ascii').evaluate(node => getComputedStyle(node).opacity))).toBeGreaterThan(.9);
+  await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .56);
+  await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--inside')))).toBeGreaterThan(.95);
+  await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .995);
+  await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--inside')))).toBeLessThan(.05);
+  await expect.poll(async () => Number(await page.locator('.processor-ascii').evaluate(node => getComputedStyle(node).opacity))).toBeLessThan(.05);
+
+  // Project credits: the PROJECTS title hands off to five full-frame cards.
+  const work = await page.locator('#work').evaluate(node => ({
+    top: node.getBoundingClientRect().top + scrollY,
+    height: node.getBoundingClientRect().height,
+  }));
+  const workTravel = work.height - viewport.height;
+  await page.evaluate(y => window.scrollTo(0, y), work.top);
+  const title = page.locator('.marvel-title');
+  await expect(title).toBeInViewport();
+  await expect(title).toHaveCSS('opacity', '1');
+  const cards = page.locator('.marvel-card');
+  await expect(cards).toHaveCount(5);
+  const centers = [.19, .38, .56, .75, .94];
+  for (let index = 0; index < centers.length; index++) {
+    await page.evaluate(({ y }) => window.scrollTo(0, y), { y: work.top + workTravel * centers[index] });
+    await expect.poll(() => cards.nth(index).getAttribute('data-active')).toBe('true');
+    await expect(cards.nth(index).locator('.marvel-link')).toBeInViewport();
+    if (index === 0) await expect(title).toHaveCSS('opacity', /^0(\.0)?/);
   }
-  const introduction = page.locator('.project-transition');
-  await introduction.evaluate(node => node.scrollIntoView({ block: 'start' }));
-  await expect(introduction.getByRole('heading', { name: 'Projects', exact: true })).toBeInViewport();
-  await expect(introduction.locator('svg, a, .project-visual')).toHaveCount(0);
-  const { width, height } = page.viewportSize()!;
-  await introduction.evaluate((node, offset) => window.scrollTo(0, node.getBoundingClientRect().top + scrollY + offset), height * .8);
-  await expect(introduction.locator('.project-transition-portal')).toBeInViewport({ ratio: .99 });
-  await expect(introduction.getByRole('heading', { name: 'Projects', exact: true })).toHaveCSS('opacity', '1');
-  await page.locator('#work').evaluate(node => node.scrollIntoView({ block: 'start' }));
-  for (const index of [0, count - 1, 0]) {
-    const panel = panels.nth(index);
-    await panel.evaluate(node => node.scrollIntoView({ block: 'start' }));
-    await expect(panel.locator('.project-frame')).toBeInViewport({ ratio: .99 });
-    await expect(panel.locator('.gallery-link')).toBeInViewport();
-    const rect = await panel.locator('.project-frame').boundingBox();
-    expect(rect?.width).toBeCloseTo(width, 0);
-    expect(rect?.height).toBeCloseTo(height, 0);
-    const panelRect = await panel.boundingBox();
-    expect(panelRect?.height).toBeGreaterThanOrEqual(height * 1.9);
-    await panel.evaluate((node, offset) => window.scrollTo(0, node.getBoundingClientRect().top + scrollY + offset), height * .8);
-    await expect(panel.locator('.project-frame')).toBeInViewport({ ratio: .99 });
-    await expect(panel.locator('.project-caption')).toHaveCSS('opacity', '1');
-    await expect(panel.locator('.gallery-link')).toBeInViewport();
-  }
+  await expect(cards.nth(4).locator('.marvel-link')).toHaveAttribute('href', 'https://meridian.shyaamcompsci.workers.dev/login');
+  await expect(cards.nth(3).locator('.marvel-link')).toHaveAttribute('href', 'https://meowmic.onrender.com');
+
+  // Contact keeps the particle heading and places both links beneath it.
   await page.locator('#contact').evaluate(node => node.scrollIntoView());
   await expect(page.locator('.particle-title')).toBeInViewport();
-  await expect(page.getByRole('heading', { name: 'Contact Me.' })).toHaveAttribute('data-particles-ready', 'true');
-  await expect(page.locator('.particle-title span').first()).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
-  await expect.poll(() => page.locator('.particle-title canvas').evaluate(canvas => {
-    const ctx = (canvas as HTMLCanvasElement).getContext('2d')!;
-    return ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data.some(value => value > 0);
-  })).toBe(true);
+  const contact = page.getByRole('heading', { level: 2, name: /Contact Me\./ });
+  await expect(contact).toHaveAttribute('data-particles-ready', 'true');
+  const contactLinks = page.locator('.contact-link');
+  await expect(contactLinks).toHaveCount(2);
+  await expect(contactLinks.nth(0)).toHaveAttribute('href', 'https://www.linkedin.com/in/shyaam-p-975a08365');
+  await expect(contactLinks.nth(1)).toHaveAttribute('href', 'https://github.com/ShyaamPrakash');
+  await expect(contactLinks.nth(0)).toBeInViewport();
+  const contactBox = await page.locator('.particle-title').boundingBox();
+  const linksBox = await page.locator('.contact-links').boundingBox();
+  expect(linksBox!.y).toBeGreaterThan(contactBox!.y + contactBox!.height * .5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
