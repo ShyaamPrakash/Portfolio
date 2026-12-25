@@ -126,14 +126,13 @@
 .name-mark-fallback {
   position: absolute; inset: 0; display: grid; place-items: center;
   font: 800 min(35svh, 248px)/1 var(--headline);
-  color: #dbe8ff;
-  background: linear-gradient(180deg, #7185ad 10%, #405984 56%, #263750 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 26px rgb(44 83 164 / .3));
+  color: #111a2d;
+  -webkit-text-fill-color: #111a2d;
+  text-shadow: 0 0 18px rgb(54 103 211 / .28), 0 12px 28px rgb(0 0 0 / .72);
+  opacity: var(--mark-shadow, 1);
+  transition: opacity 280ms ease-out;
 }
-.name-sequence[data-ready="true"] .name-mark-fallback { display: none; }
+.name-sequence[data-phase="solid"] .name-mark-fallback { opacity: 0; }
 .name-lockup {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;

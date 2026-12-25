@@ -174,8 +174,8 @@ export function NameSequence() {
       };
 
       const namePoints = sampleDrawing(drawName, target, rng);
-      const markPoints = sampleDrawing(drawMark, Math.round(target * .3), rng);
-      if (!namePoints.length) return;
+      const markPoints = sampleDrawing(drawMark, Math.round(target * .7), rng);
+      if (!namePoints.length || !markPoints.length) return;
 
       // Shuffle name samples so the particles leaving the question mark distribute across the whole name.
       for (let i = namePoints.length - 1; i > 0; i--) {
@@ -183,51 +183,36 @@ export function NameSequence() {
         [namePoints[i], namePoints[j]] = [namePoints[j], namePoints[i]];
       }
 
-      const markCount = Math.min(markPoints.length, namePoints.length);
-      const minRadius = Math.min(width, height);
+      // Randomize the question-mark samples before assigning the four feeder
+      // rails, so every corner contributes to the whole glyph.
+      for (let i = markPoints.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [markPoints[i], markPoints[j]] = [markPoints[j], markPoints[i]];
+      }
       particles = namePoints.map(([tx, ty], i): Particle => {
         const tone = Math.floor(rng() * BLUE_PARTICLES.length);
         const size = (small ? 1.08 : 1.3) + rng() * (small ? .86 : 1.02);
         const seed = rng();
-        if (i < markCount) {
-          const [mxBase, myBase] = markPoints[i];
-          const mx = mxBase + (rng() - .5) * 2;
-          const my = myBase + (rng() - .5) * 2;
-          const corner = i % 4;
-          const sx = (corner === 0 || corner === 3 ? 0 : width) + (rng() - .5) * width * .035;
-          const sy = (corner < 2 ? 0 : height) + (rng() - .5) * height * .035;
-          const dx = mx - sx;
-          const dy = my - sy;
-          const bend = (corner % 2 ? 1 : -1) * (.08 + rng() * .08);
-          const gx = (sx + mx) * .5 - dy * bend;
-          const gy = (sy + my) * .5 + dx * bend;
-          const awayAngle = Math.atan2(my - centerY, mx - centerX) - .55 - rng() * .55;
-          const reach = (Math.hypot(tx - centerX, ty - centerY) + Math.hypot(sx - centerX, sy - centerY)) * .32 + 34;
-          return {
-            sx, sy, mx, my, gx, gy, tx, ty,
-            cx: centerX + Math.cos(awayAngle) * reach,
-            cy: centerY + Math.sin(awayAngle) * reach * .8,
-            orbitAngle: 0, orbitRx: 0, orbitRy: 0, orbitSpin: 0, orbitPhase: 0,
-            fromS: true, size, tone, seed,
-          };
-        }
-        const angle = i * 2.3999632297 + (rng() - .5) * .7;
-        const spread = .72 + rng() * .56;
-        const orbitRx = Math.max(minRadius * (small ? .27 : .27), markSize * .95) * (1.05 + spread);
-        const orbitRy = Math.min(height * .43, orbitRx * (.74 + rng() * .25));
-        const orbitSpin = (rng() < .5 ? -1 : 1) * (.55 + rng() * .75);
-        const orbitPhase = rng() * Math.PI * 2;
-        const baseAngle = angle + orbitSpin * MORPH_START * .00038;
-        const sx = centerX + Math.cos(baseAngle) * orbitRx;
-        const sy = centerY + Math.sin(baseAngle) * orbitRy;
-        const swirlAngle = baseAngle + orbitSpin * (.55 + rng() * .45) * Math.PI * .86;
-        const reach = (orbitRx + orbitRy) * .32 + Math.hypot(tx - centerX, ty - centerY) * .18;
+        const [mxBase, myBase] = markPoints[i % markPoints.length];
+        const mx = mxBase + (rng() - .5) * 2.4;
+        const my = myBase + (rng() - .5) * 2.4;
+        const corner = i % 4;
+        const along = .03 + rng() * .13;
+        const sx = corner === 0 || corner === 2 ? width * along : width * (1 - along);
+        const sy = corner < 2 ? height * .025 : height * .975;
+        const dx = mx - sx;
+        const dy = my - sy;
+        const bend = (corner % 2 ? 1 : -1) * (.07 + rng() * .05);
+        const gx = (sx + mx) * .5 - dy * bend;
+        const gy = (sy + my) * .5 + dx * bend;
+        const awayAngle = Math.atan2(my - centerY, mx - centerX) - .48 - rng() * .45;
+        const reach = (Math.hypot(tx - centerX, ty - centerY) + Math.hypot(mx - centerX, my - centerY)) * .28 + 28;
         return {
-          sx, sy, mx: sx, my: sy, gx: sx, gy: sy, tx, ty,
-          cx: centerX + Math.cos(swirlAngle) * reach,
-          cy: centerY + Math.sin(swirlAngle) * reach * .82,
-          orbitAngle: angle, orbitRx, orbitRy, orbitSpin, orbitPhase,
-          fromS: false, size, tone, seed,
+          sx, sy, mx, my, gx, gy, tx, ty,
+          cx: centerX + Math.cos(awayAngle) * reach,
+          cy: centerY + Math.sin(awayAngle) * reach * .8,
+          orbitAngle: 0, orbitRx: 0, orbitRy: 0, orbitSpin: 0, orbitPhase: 0,
+          fromS: true, size, tone, seed,
         };
       }).sort((a, b) => a.tone - b.tone);
     };
@@ -238,10 +223,10 @@ export function NameSequence() {
       const elapsed = now - startedAt;
       const cornerPower = smoothstep(0, 520, elapsed) * (1 - smoothstep(1150, 1900, elapsed));
       stage.style.setProperty('--corner-power', cornerPower.toFixed(3));
+      stage.style.setProperty('--mark-shadow', (1 - smoothstep(MORPH_START - 450, MORPH_START + 500, elapsed)).toFixed(3));
       const morph = clamp01((elapsed - MORPH_START) / MORPH_TIME);
       const eased = easeInOutCubic(morph);
       const fade = 1 - smoothstep(MORPH_END, MORPH_END + FADE_TIME, elapsed);
-      const sOpacity = smoothstep(0, MARK_IN, elapsed);
       const entering = elapsed < MORPH_START;
 
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -254,21 +239,13 @@ export function NameSequence() {
         let alpha: number;
 
         if (entering) {
-          if (particle.fromS) {
-            const gather = smoothstep(380, MARK_IN, elapsed);
-            const rest = 1 - gather;
-            x = rest * rest * particle.sx + 2 * rest * gather * particle.gx + gather * gather * particle.mx;
-            y = rest * rest * particle.sy + 2 * rest * gather * particle.gy + gather * gather * particle.my;
-            x += Math.sin(elapsed * .002 + particle.seed * 20) * .24 * gather;
-            y += Math.cos(elapsed * .002 + particle.seed * 17) * .24 * gather;
-            alpha = smoothstep(300, 980, elapsed) * (.48 + particle.seed * .11);
-          } else {
-            const angle = particle.orbitAngle + particle.orbitSpin * elapsed * .00038;
-            const breathe = 1 + Math.sin(elapsed * .0011 + particle.orbitPhase) * .035;
-            x = centerX + Math.cos(angle) * particle.orbitRx * breathe;
-            y = centerY + Math.sin(angle) * particle.orbitRy * breathe;
-            alpha = sOpacity * (.3 + particle.seed * .38 + Math.sin(elapsed * .0024 + particle.orbitPhase) * .08);
-          }
+          const gather = smoothstep(380, MARK_IN, elapsed);
+          const rest = 1 - gather;
+          x = rest * rest * particle.sx + 2 * rest * gather * particle.gx + gather * gather * particle.mx;
+          y = rest * rest * particle.sy + 2 * rest * gather * particle.gy + gather * gather * particle.my;
+          x += Math.sin(elapsed * .002 + particle.seed * 20) * .24 * gather;
+          y += Math.cos(elapsed * .002 + particle.seed * 17) * .24 * gather;
+          alpha = smoothstep(300, 980, elapsed) * (.48 + particle.seed * .11);
         } else {
           const inv = 1 - eased;
           const settle = Math.sin(Math.PI * eased);
@@ -278,7 +255,7 @@ export function NameSequence() {
           y = inv * inv * startY + 2 * inv * eased * particle.cy + eased * eased * particle.ty;
           x += Math.sin(particle.seed * 31 + elapsed * .004) * settle * 2.2;
           y += Math.cos(particle.seed * 23 + elapsed * .0036) * settle * 2.2;
-          const baseAlpha = particle.fromS ? .62 : .48 + particle.seed * .22;
+          const baseAlpha = .62;
           alpha = (baseAlpha + (1 - baseAlpha) * eased) * fade;
         }
 
@@ -375,6 +352,7 @@ export function NameSequence() {
       observer.disconnect();
       preference.removeEventListener('change', onPreference);
       stage.style.removeProperty('--corner-power');
+      stage.style.removeProperty('--mark-shadow');
     };
   }, []);
 
