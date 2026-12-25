@@ -40,6 +40,8 @@ export function ContactParticles() {
     let ratio = 1;
     let pixels: ImageData | undefined;
     let visible = false;
+    let hasStarted = false;
+    let startedAt = 0;
     let lastTime = 0;
     const pointer = { x: -500, y: -500 };
 
@@ -99,15 +101,15 @@ export function ContactParticles() {
     const paint = (now: number) => {
       frame = 0;
       if (!visible || preference.matches || !pixels || !points.length) return;
-      const bounds = heading.getBoundingClientRect();
-      const reveal = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (bounds.height * .95)));
-      const scatter = 1 - reveal * reveal;
+      const reveal = Math.max(0, Math.min(1, (now - startedAt) / 2300));
+      const eased = reveal * reveal * (3 - 2 * reveal);
+      const scatter = 1 - eased;
       // Write all the points in one upload instead of thousands of draw calls.
       const { data, width: stride, height: rows } = pixels;
       data.fill(0);
       const damping = Math.exp(-Math.min(60, now - lastTime) / 155);
       lastTime = now;
-      let settling = false;
+      let settling = reveal < 1;
       const radius = Math.min(145, width * .23);
 
       for (const point of points) {
@@ -155,6 +157,11 @@ export function ContactParticles() {
     const resize = new ResizeObserver(sample);
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && !hasStarted) {
+        hasStarted = true;
+        startedAt = performance.now();
+        lastTime = startedAt;
+      }
       schedule();
     });
     resize.observe(heading);

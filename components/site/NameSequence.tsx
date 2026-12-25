@@ -54,17 +54,19 @@ export function NameSequence() {
   const root = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const lockup = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const stage = root.current;
     const title = heading.current;
     const lock = lockup.current;
+    const markElement = mark.current;
     const canvas = surface.current;
     const context = canvas?.getContext('2d');
     const mask = document.createElement('canvas');
     const ink = mask.getContext('2d', { willReadFrequently: true });
-    if (!stage || !title || !lock || !canvas || !context || !ink) return;
+    if (!stage || !title || !lock || !markElement || !canvas || !context || !ink) return;
 
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
     let particles: Particle[] = [];
@@ -163,6 +165,9 @@ export function NameSequence() {
       };
 
       markSize = Math.min(340, Math.max(122, Math.min(width, height) * (small ? .38 : .37)));
+      markElement.style.left = `${centerX}px`;
+      markElement.style.top = `${centerY}px`;
+      markElement.style.fontSize = `${markSize}px`;
       const drawMark = () => {
         ink.textAlign = 'center';
         ink.textBaseline = 'middle';
@@ -356,7 +361,7 @@ export function NameSequence() {
 
   return <div ref={root} className="name-sequence" data-phase="mark">
     <canvas ref={surface} className="name-canvas" aria-hidden="true" />
-    <span className="name-mark-fallback" aria-hidden="true">?</span>
+    <span ref={mark} className="name-mark-fallback" aria-hidden="true">?</span>
     <div ref={lockup} className="name-lockup">
       <h1 ref={heading}>SHYAAM P</h1>
       <p className="name-role">Software Systems student</p>
