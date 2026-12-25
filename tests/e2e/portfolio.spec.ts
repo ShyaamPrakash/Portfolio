@@ -6,7 +6,9 @@ test('reduced motion presents the name, five projects and working case-study rou
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('SHYAAM P');
   await expect(page.getByText('Software Systems student', { exact: true })).toBeVisible();
   await expect(page.locator('.name-lockup').locator('h1, p')).toHaveCount(2);
-  await expect(page.locator('.processor-stage').getByText(/PSG College|Explore my work|Scroll to enter|I like understanding/)).toHaveCount(0);
+  await expect(page.locator('.processor-stage').getByText(/Explore my work|Scroll to enter|I like understanding/)).toHaveCount(0);
+  await expect(page.locator('.tunnel-layer')).toHaveCount(9);
+  await expect(page.locator('.tunnel-captions')).toBeHidden();
 
   const cards = page.locator('.marvel-card');
   await expect(cards).toHaveCount(5);
@@ -40,13 +42,15 @@ test('the flight follows system motion preferences without a floating control', 
   const stage = page.locator('.processor-stage');
   const name = page.locator('.name-sequence');
   const control = page.getByRole('button', { name: /^(pause|resume) motion$/i });
+  await expect(page.locator('.processor-static')).toBeHidden();
   await expect(story).toHaveCSS('height', /^\d+(\.\d+)?px$/);
   const storyHeight = await story.evaluate(node => node.getBoundingClientRect().height);
   const viewportHeight = page.viewportSize()!.height;
   expect(storyHeight).toBeGreaterThan(viewportHeight * 7.5);
   await expect(stage).toHaveCSS('position', 'sticky');
   await expect(control).toHaveCount(0);
-  await expect(name).toHaveAttribute('data-phase', 'solid', { timeout: 8000 });
+  await expect(name.locator('.name-mark-fallback')).toHaveText('?');
+  await expect(name).toHaveAttribute('data-phase', 'solid', { timeout: 12000 });
   await expect(name.locator('h1')).toHaveText('SHYAAM P');
   await expect(name.getByText('Software Systems student')).toBeVisible();
 
@@ -62,7 +66,7 @@ test('the flight follows system motion preferences without a floating control', 
   await expect(control).toHaveCount(0);
 });
 
-test('the chip travels into a long tunnel, zooms into a gold PROJECTS die and opens the credits', async ({ page }) => {
+test('the chip travels into a long tunnel, zooms into a blue PROJECTS die and opens the credits', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const story = page.locator('.processor-story');
@@ -79,6 +83,9 @@ test('the chip travels into a long tunnel, zooms into a gold PROJECTS die and op
   await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .2);
   await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--inside')))).toBeGreaterThan(.95);
   await expect.poll(async () => Number(await page.locator('.processor-ascii').evaluate(node => getComputedStyle(node).opacity))).toBeGreaterThan(.9);
+  const firstLayer = page.locator('.tunnel-layer').first();
+  await expect.poll(() => firstLayer.getAttribute('data-active')).toBe('true');
+  await expect.poll(async () => Number(await firstLayer.evaluate(node => getComputedStyle(node).getPropertyValue('--on')))).toBeGreaterThan(.45);
   await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .56);
   await expect.poll(async () => Number(await story.evaluate(node => getComputedStyle(node).getPropertyValue('--inside')))).toBeGreaterThan(.95);
   await page.evaluate(y => window.scrollTo(0, y), geometry.top + travel * .995);

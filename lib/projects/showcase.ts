@@ -24,8 +24,8 @@ export const externalProjects: ShowcaseProject[] = [
     external: true,
     linkLabel: 'Open live project',
     art: 'meowmic',
-    accent: '#ffbd6b',
-    accentRgb: '255 189 107',
+    accent: '#ff9277',
+    accentRgb: '255 146 119',
   },
   {
     id: 'meridian',
@@ -35,8 +35,8 @@ export const externalProjects: ShowcaseProject[] = [
     external: true,
     linkLabel: 'Open live project',
     art: 'meridian',
-    accent: '#67dfcb',
-    accentRgb: '103 223 203',
+    accent: '#5f93e8',
+    accentRgb: '95 147 232',
   },
 ];
 

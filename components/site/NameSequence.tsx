@@ -22,11 +22,11 @@ type Particle = {
   seed: number;
 };
 
-const S_IN = 700;
-const MORPH_START = 1050;
-const MORPH_TIME = 2000;
+const MARK_IN = 1200;
+const MORPH_START = 2050;
+const MORPH_TIME = 4200;
 const MORPH_END = MORPH_START + MORPH_TIME;
-const FADE_TIME = 520;
+const FADE_TIME = 820;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const smoothstep = (from: number, to: number, value: number) => {
@@ -73,7 +73,7 @@ export function NameSequence() {
     let width = 1;
     let height = 1;
     let ratio = 1;
-    let sSize = 240;
+    let markSize = 240;
     let centerX = 0;
     let centerY = 0;
     let solidAnnounced = false;
@@ -128,7 +128,7 @@ export function NameSequence() {
       width = Math.max(1, Math.round(stage.clientWidth));
       height = Math.max(1, Math.round(stage.clientHeight));
       if (!width || !height) return;
-      ratio = Math.min(2, devicePixelRatio || 1, Math.sqrt(3200000 / (width * height)));
+      ratio = Math.min(2.25, devicePixelRatio || 1, Math.sqrt(7200000 / (width * height)));
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       canvas.style.width = `${width}px`;
@@ -146,7 +146,7 @@ export function NameSequence() {
 
       const rng = seededRandom(47031);
       const small = width < 700;
-      const target = small ? 1250 : width < 1100 ? 2000 : 2800;
+      const target = small ? 2200 : width < 1100 ? 4000 : 5600;
 
       const drawName = () => {
         ink.textAlign = 'center';
@@ -157,34 +157,34 @@ export function NameSequence() {
         ink.fillText('SHYAAM P', centerX, centerY);
       };
 
-      sSize = Math.min(310, Math.max(108, Math.min(width, height) * (small ? .34 : .33)));
-      const drawS = () => {
+      markSize = Math.min(340, Math.max(122, Math.min(width, height) * (small ? .38 : .37)));
+      const drawMark = () => {
         ink.textAlign = 'center';
         ink.textBaseline = 'middle';
         if ('letterSpacing' in ink) (ink as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
-        ink.font = `800 ${sSize}px ${style.fontFamily}`;
+        ink.font = `800 ${markSize}px ${style.fontFamily}`;
         ink.fillStyle = '#fff';
-        ink.fillText('S', centerX, centerY);
+        ink.fillText('?', centerX, centerY);
       };
 
       const namePoints = sampleDrawing(drawName, target, rng);
-      const sPoints = sampleDrawing(drawS, Math.round(target * .33), rng);
+      const markPoints = sampleDrawing(drawMark, Math.round(target * .3), rng);
       if (!namePoints.length) return;
 
-      // Shuffle name samples so the particles leaving the S distribute across the whole name.
+      // Shuffle name samples so the particles leaving the question mark distribute across the whole name.
       for (let i = namePoints.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1));
         [namePoints[i], namePoints[j]] = [namePoints[j], namePoints[i]];
       }
 
-      const sCount = Math.min(sPoints.length, namePoints.length);
+      const markCount = Math.min(markPoints.length, namePoints.length);
       const minRadius = Math.min(width, height);
       particles = namePoints.map(([tx, ty], i): Particle => {
-        const blue = rng() < .2;
-        const size = (small ? 1.2 : 1.45) + rng() * (small ? .95 : 1.15);
+        const blue = rng() < .24;
+        const size = (small ? 1.08 : 1.3) + rng() * (small ? .86 : 1.02);
         const seed = rng();
-        if (i < sCount) {
-          const [sxBase, syBase] = sPoints[i];
+        if (i < markCount) {
+          const [sxBase, syBase] = markPoints[i];
           const sx = sxBase + (rng() - .5) * 2;
           const sy = syBase + (rng() - .5) * 2;
           const awayAngle = Math.atan2(sy - centerY, sx - centerX) - .55 - rng() * .55;
@@ -199,7 +199,7 @@ export function NameSequence() {
         }
         const angle = i * 2.3999632297 + (rng() - .5) * .7;
         const spread = .72 + rng() * .56;
-        const orbitRx = Math.max(minRadius * (small ? .27 : .27), sSize * .95) * (1.05 + spread);
+        const orbitRx = Math.max(minRadius * (small ? .27 : .27), markSize * .95) * (1.05 + spread);
         const orbitRy = Math.min(height * .43, orbitRx * (.74 + rng() * .25));
         const orbitSpin = (rng() < .5 ? -1 : 1) * (.55 + rng() * .75);
         const orbitPhase = rng() * Math.PI * 2;
@@ -225,7 +225,7 @@ export function NameSequence() {
       const morph = clamp01((elapsed - MORPH_START) / MORPH_TIME);
       const eased = easeInOutCubic(morph);
       const fade = 1 - smoothstep(MORPH_END, MORPH_END + FADE_TIME, elapsed);
-      const sOpacity = smoothstep(0, S_IN, elapsed);
+      const sOpacity = smoothstep(0, MARK_IN, elapsed);
       const entering = elapsed < MORPH_START;
 
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -294,7 +294,7 @@ export function NameSequence() {
       solidAnnounced = false;
       lastWidth = stage.clientWidth;
       lastHeight = stage.clientHeight;
-      stage.dataset.phase = 's';
+      stage.dataset.phase = 'mark';
       buildParticles();
       startedAt = performance.now();
       frame = requestAnimationFrame(drawFrame);
@@ -355,9 +355,9 @@ export function NameSequence() {
     };
   }, []);
 
-  return <div ref={root} className="name-sequence" data-phase="s">
+  return <div ref={root} className="name-sequence" data-phase="mark">
     <canvas ref={surface} className="name-canvas" aria-hidden="true" />
-    <span className="name-s-fallback" aria-hidden="true">S</span>
+    <span className="name-mark-fallback" aria-hidden="true">?</span>
     <div ref={lockup} className="name-lockup">
       <h1 ref={heading}>SHYAAM P</h1>
       <p className="name-role">Software Systems student</p>

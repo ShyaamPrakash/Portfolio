@@ -1,14 +1,13 @@
 /* Public portfolio and case-study visual system. */
 .processor-site, .portfolio-case {
-  --black: #08090b;
-  --muted: #b9c0cd;
-  --rule: #343842;
-  --graphite: #101114;
-  --cobalt: #244bff;
+  --black: #05070c;
+  --muted: #b9c6dd;
+  --rule: #2b3a57;
+  --graphite: #08111f;
+  --cobalt: #2f5cff;
   --ice: #a9c8ff;
-  --porcelain: #f3f3f0;
-  --panel: #14171e;
-  --gold: #f2c66a;
+  --porcelain: #f3f5f9;
+  --panel: #0d1628;
   --page-x: clamp(22px, 5vw, 84px);
   --headline: 'Archivo Variable', 'Archivo Narrow', Arial, sans-serif;
   --reading: 'Manrope', Arial, sans-serif;
@@ -24,16 +23,53 @@
 .processor-site a:hover, .portfolio-case a:hover { text-decoration: none; }
 
 /* ---------------------------------------------------------------------------
-   One pinned titanium-to-gold flight: particle name -> cobalt chip -> tunnel.
+   Deterministic ASCII field backgrounds shared by the journey, credits and contact.
+   --------------------------------------------------------------------------- */
+.ascii-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint style;
+}
+.ascii-field pre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  font: 500 clamp(7px, .74vw, 10.5px)/1.22 var(--mono);
+  letter-spacing: .08em;
+  white-space: pre;
+  color: currentColor;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+.ascii-stage-field {
+  color: #6f9af0;
+  opacity: .2;
+  -webkit-mask-image: radial-gradient(ellipse 66% 60% at 50% 48%, #000 0%, rgb(0 0 0 / .55) 52%, transparent 88%);
+  mask-image: radial-gradient(ellipse 66% 60% at 50% 48%, #000 0%, rgb(0 0 0 / .55) 52%, transparent 88%);
+}
+.ascii-stage-field pre { animation: ascii-drift 26s ease-in-out infinite alternate; }
+@keyframes ascii-drift {
+  from { transform: translate(-50%, -50%) translate3d(-1.2%, -1.8%, 0); }
+  to { transform: translate(-50%, -50%) translate3d(1.2%, 1.8%, 0); }
+}
+
+/* ---------------------------------------------------------------------------
+   One pinned cobalt flight: particle question mark -> name -> chip -> tunnel.
    --------------------------------------------------------------------------- */
 .processor-story {
   position: relative;
-  height: 900svh;
+  height: 1280svh;
   isolation: isolate;
   overflow: clip;
-  background: var(--black);
+  background: #04070d;
   --inside: 0;
   --intro-out: 0;
+  --layer: 0;
 }
 .processor-stage {
   position: sticky;
@@ -42,21 +78,29 @@
   height: 100svh;
   overflow: hidden;
   pointer-events: none;
-  background: #040507;
+  background:
+    radial-gradient(ellipse 72% 58% at 50% 46%, #0c1d3d 0%, #060e1d 48%, #03060c 82%);
 }
-.processor-backdrop { position: absolute; inset: 0; background: var(--graphite); opacity: var(--inside); }
+.processor-backdrop {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 64% 56% at 50% 50%, #0d1f42 0%, transparent 66%),
+    linear-gradient(180deg, #061020, #050b16);
+  opacity: var(--inside);
+}
 .processor-render, .processor-canvas, .processor-ascii { position: absolute; inset: 0; width: 100%; height: 100%; }
+.processor-render { z-index: 1; }
 .processor-canvas { display: block; }
 .processor-ascii { display: grid; place-items: center; opacity: 0; overflow: hidden; }
 .processor-ascii table { margin: auto !important; }
-.processor-static { position: absolute; inset: 0; display: grid; place-items: center; }
-.processor-stage:has(.processor-render[data-ready=true]) .processor-static { display: none; }
+/* The static chip is only for reduced motion; motion users wait for the scene. */
+.processor-static { position: absolute; inset: 0; display: none; place-items: center; }
 .chip-mark { position: relative; width: min(41vw, 48svh); aspect-ratio: 1; transform: rotate(-12deg) skewY(5deg); filter: drop-shadow(18px 24px 15px #11182730); }
-.chip-pins { position: absolute; inset: -4%; background: repeating-linear-gradient(90deg, #6e7580 0 2%, transparent 2% 4%), repeating-linear-gradient(0deg,#6e7580 0 2%,transparent 2% 4%); }
-.chip-lid { position: absolute; inset: 0; display: grid; place-items: center; border: 6px solid #888d96; background: repeating-linear-gradient(90deg,#344457 0 1px,#222b34 1px 8px); box-shadow: inset 0 0 0 12px #78818c; }
-.chip-die { width: 42%; aspect-ratio: 1; display: grid; place-items: center; background: repeating-linear-gradient(90deg,#183775 0 5px,#6684bb 5px 6px); border: 4px solid #1c2f76; box-shadow: inset 0 0 0 7px #3248c7; color: white; font: 700 clamp(12px, 3vw, 36px) var(--mono); }
+.chip-pins { position: absolute; inset: -4%; background: repeating-linear-gradient(90deg, #5275c0 0 2%, transparent 2% 4%), repeating-linear-gradient(0deg,#5275c0 0 2%,transparent 2% 4%); }
+.chip-lid { position: absolute; inset: 0; display: grid; place-items: center; border: 6px solid #6d8bc9; background: repeating-linear-gradient(90deg,#172c52 0 1px,#0e1c36 1px 8px); box-shadow: inset 0 0 0 12px #37558f; }
+.chip-die { width: 42%; aspect-ratio: 1; display: grid; place-items: center; background: repeating-linear-gradient(90deg,#173a8c 0 5px,#7399e6 5px 6px); border: 4px solid #1f3f96; box-shadow: inset 0 0 0 7px #355fe0; color: white; font: 700 clamp(12px, 3vw, 36px) var(--mono); }
 
-/* The particle "S" assembles the full name, then a crisp lockup takes over. */
+/* The particle question mark assembles the full name, then a crisp lockup takes over. */
 .name-sequence {
   position: absolute;
   inset: 0;
@@ -67,39 +111,71 @@
   will-change: opacity, transform;
 }
 .name-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.name-s-fallback {
+.name-mark-fallback {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font: 800 min(35svh, 248px)/1 var(--headline); color: var(--porcelain);
+  font: 800 min(35svh, 248px)/1 var(--headline);
+  color: #dbe8ff;
+  background: linear-gradient(180deg, #ffffff 10%, #b8d0ff 56%, #4e7dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 42px rgb(62 110 255 / .42));
 }
-.name-sequence[data-ready="true"] .name-s-fallback { display: none; }
+.name-sequence[data-ready="true"] .name-mark-fallback { display: none; }
 .name-lockup {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(12px, 2.2svh, 24px);
+  gap: clamp(14px, 2.4svh, 26px);
   padding: 0 var(--page-x);
   text-align: center;
+  isolation: isolate;
+  background: radial-gradient(ellipse 46% 32% at 50% 46%, rgb(47 92 255 / .22), transparent 72%);
+}
+.name-lockup::before {
+  content: "";
+  position: absolute;
+  inset: max(52px, 8svh) max(var(--page-x), 4vw);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(143 180 255 / .55), transparent 36%) left top / 46% 1px no-repeat,
+    linear-gradient(180deg, rgb(143 180 255 / .55), transparent 44%) left top / 1px 20% no-repeat,
+    linear-gradient(270deg, rgb(143 180 255 / .55), transparent 36%) right bottom / 46% 1px no-repeat,
+    linear-gradient(0deg, rgb(143 180 255 / .55), transparent 44%) right bottom / 1px 20% no-repeat;
 }
 .name-lockup h1 {
   font-size: clamp(48px, 14vw, 228px);
   line-height: .86;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
   white-space: nowrap;
-  color: var(--porcelain);
+  color: #eef4ff;
+  background: linear-gradient(180deg, #ffffff 0%, #e8f0ff 32%, #a3c2ff 64%, #4c79ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 36px rgb(58 108 255 / .4)) drop-shadow(0 16px 30px rgb(0 0 0 / .78));
   opacity: 0;
-  transition: opacity 360ms ease-out;
+  transform: translateY(18px) scale(.975);
+  transition: opacity 720ms ease-out, transform 900ms cubic-bezier(.2, .8, .2, 1);
 }
-.name-sequence[data-phase="solid"] .name-lockup h1 { opacity: 1; }
+.name-sequence[data-phase="solid"] .name-lockup h1 { opacity: 1; transform: none; }
 .name-role {
   margin: 0;
-  font: 500 clamp(13px, 1.65vw, 25px)/1.35 var(--reading);
-  letter-spacing: .015em;
-  color: var(--ice);
+  padding: clamp(8px, 1.15svh, 12px) clamp(16px, 1.9vw, 28px);
+  border: 1px solid rgb(154 188 255 / .34);
+  border-radius: 100px;
+  background: linear-gradient(180deg, rgb(15 31 64 / .9), rgb(6 12 25 / .9));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 18px 50px rgb(0 0 0 / .5);
+  font: 500 clamp(11px, 1.15vw, 16px)/1.3 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #c5d8ff;
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 460ms ease-out 260ms, transform 460ms ease-out 260ms;
+  transform: translateY(12px);
+  transition: opacity 620ms ease-out 260ms, transform 620ms ease-out 260ms;
 }
 .name-sequence[data-phase="solid"] .name-role { opacity: 1; transform: none; }
-.name-sequence[data-phase="s"] .name-role { transition: none; }
+.name-sequence[data-phase="mark"] .name-role { transition: none; }
 
 .scroll-cue {
   position: absolute;
@@ -130,14 +206,80 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Tunnel layer captions.
+   --------------------------------------------------------------------------- */
+.tunnel-captions {
+  position: absolute;
+  z-index: 8;
+  left: var(--page-x);
+  right: var(--page-x);
+  bottom: clamp(22px, 5svh, 48px);
+  height: clamp(176px, 27svh, 236px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  font-family: var(--mono);
+}
+.tunnel-layer {
+  position: absolute;
+  inset: auto auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1svh, 10px);
+  max-width: min(100%, 680px);
+  padding: clamp(14px, 1.8vw, 24px) clamp(16px, 2.2vw, 30px) clamp(14px, 1.7vw, 22px);
+  border: 1px solid rgb(128 168 255 / .24);
+  border-left: 2px solid #6d9aff;
+  border-radius: 2px 14px 14px 2px;
+  background:
+    linear-gradient(135deg, rgb(10 22 46 / .94), rgb(5 10 21 / .92));
+  box-shadow: 0 24px 70px rgb(0 0 0 / .58), inset 0 1px 0 rgb(255 255 255 / .07), -10px 0 44px rgb(45 96 255 / .16);
+  opacity: var(--on, 0);
+  transform: translateY(calc((1 - var(--on, 0)) * 22px));
+  will-change: opacity, transform;
+}
+.tunnel-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 clamp(9px, .82vw, 12px)/1 var(--mono);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: #b6cdf5;
+  text-shadow: 0 1px 12px #03070f;
+}
+.tunnel-meta b { color: #f4f8ff; font-weight: 600; }
+.tunnel-meta span { color: #6b8bc4; }
+.tunnel-meta i { display: block; width: clamp(26px, 3.4vw, 52px); height: 1px; background: linear-gradient(90deg, #8ab2ff, transparent); }
+.tunnel-title {
+  font-family: var(--headline);
+  font-weight: 800;
+  font-size: clamp(26px, 3.5vw, 52px);
+  line-height: .98;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  color: #f4f8ff;
+  text-shadow: 0 0 34px rgb(50 99 255 / .45);
+}
+.tunnel-detail {
+  max-width: 58ch;
+  font: 400 clamp(11px, 1vw, 14.5px)/1.55 var(--mono);
+  letter-spacing: .005em;
+  color: #d2e0f9;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------
    Marvel-style project credits: five full-frame entrances under one title.
    --------------------------------------------------------------------------- */
 .marvel {
-  --active-rgb: 134 169 255;
+  --active-rgb: 75 122 255;
   position: relative;
   z-index: 3;
-  height: calc(100svh + 5 * 118svh);
-  background: #050609;
+  height: calc(100svh + 5 * 136svh);
+  background: #04070d;
 }
 .marvel-sticky {
   position: sticky;
@@ -146,8 +288,9 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 78% 82% at 72% 48%, rgb(var(--active-rgb) / .18), transparent 64%),
-    linear-gradient(180deg, #070b12, #050609 66%);
+    radial-gradient(ellipse 78% 82% at 72% 48%, rgb(var(--active-rgb) / .2), transparent 64%),
+    radial-gradient(ellipse 60% 50% at 18% 20%, rgb(47 92 255 / .16), transparent 70%),
+    linear-gradient(180deg, #071021, #04070d 68%);
 }
 .marvel-sticky::before {
   content: "";
@@ -155,11 +298,18 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: radial-gradient(#ffffff1f 1px, transparent 1px);
+  background-image: radial-gradient(#8db4ff2e 1px, transparent 1px);
   background-size: 26px 26px;
   mask-image: radial-gradient(ellipse 72% 68% at 68% 50%, #000 8%, transparent 78%);
-  opacity: .5;
+  opacity: .55;
 }
+.marvel-field {
+  color: #6f9af0;
+  opacity: .15;
+  -webkit-mask-image: radial-gradient(ellipse 78% 74% at 62% 50%, #000 0%, rgb(0 0 0 / .5) 56%, transparent 92%);
+  mask-image: radial-gradient(ellipse 78% 74% at 62% 50%, #000 0%, rgb(0 0 0 / .5) 56%, transparent 92%);
+}
+.marvel-field pre { animation: ascii-drift 30s ease-in-out infinite alternate; }
 .marvel-ambient {
   position: absolute;
   inset: 0;
@@ -167,7 +317,7 @@
   pointer-events: none;
   background:
     radial-gradient(circle at 80% 24%, rgb(var(--active-rgb) / .12), transparent 36%),
-    radial-gradient(circle at 14% 88%, rgb(var(--active-rgb) / .09), transparent 40%);
+    radial-gradient(circle at 14% 88%, rgb(72 121 255 / .1), transparent 40%);
   transition: background 420ms linear;
 }
 .marvel-title {
@@ -186,7 +336,15 @@
   transform-origin: 0 0;
   pointer-events: none;
 }
-.marvel-title span { display: block; text-shadow: 0 0 90px #a0c3ff28; }
+.marvel-title span {
+  display: block;
+  color: #eef3ff;
+  background: linear-gradient(180deg, #ffffff 0%, #dbe8ff 38%, #7fa7ff 72%, #3f6cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 70px rgb(62 110 255 / .35));
+}
 .marvel-cards { position: absolute; inset: 0; z-index: 1; opacity: 0; }
 .marvel[data-ready="true"] .marvel-cards { opacity: 1; transition: opacity 140ms linear; }
 .marvel-card {
@@ -199,7 +357,9 @@
   align-items: center;
   gap: clamp(18px, 3.4vw, 64px);
   padding: clamp(84px, 12svh, 132px) var(--page-x) clamp(42px, 7svh, 76px);
-  background: radial-gradient(ellipse 56% 78% at 74% 48%, rgb(var(--accent-rgb) / .13), transparent 68%);
+  background:
+    radial-gradient(ellipse 56% 78% at 74% 48%, rgb(75 122 255 / .16), transparent 68%),
+    radial-gradient(ellipse 40% 60% at 72% 55%, rgb(var(--accent-rgb) / .07), transparent 74%);
   opacity: calc(var(--in) * (1 - var(--out)));
   transform:
     translate3d(0, calc((1 - var(--in)) * 11svh - var(--out) * 10svh), 0)
@@ -300,6 +460,87 @@
 }
 
 /* ---------------------------------------------------------------------------
+   Blue bridge into the particle contact finale.
+   --------------------------------------------------------------------------- */
+.contact-bridge {
+  position: relative;
+  z-index: 3;
+  height: clamp(170px, 31svh, 310px);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 74% 130% at 50% 108%, rgb(52 108 255 / .58), transparent 70%),
+    radial-gradient(ellipse 34% 120% at 50% 52%, rgb(72 128 255 / .26), transparent 72%),
+    linear-gradient(180deg, #04070d 0%, #07122a 44%, #0c2352 100%);
+}
+.contact-bridge::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  bottom: -12%;
+  width: min(34vw, 440px);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, #3f71ff40 38%, #6b96ff80 78%, transparent);
+  filter: blur(28px);
+  pointer-events: none;
+}
+.contact-bridge-glow {
+  position: absolute;
+  inset: 14% 6% -46%;
+  background: radial-gradient(ellipse 56% 72% at 50% 100%, rgb(92 146 255 / .9), transparent 70%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+.ascii-bridge-field {
+  color: #8db4ff;
+  opacity: .34;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 34%, #000 66%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 34%, #000 66%, transparent 100%);
+}
+.ascii-bridge-field pre { animation: ascii-drift 16s ease-in-out infinite alternate; }
+.ascii-bridge-field pre > span { display: block; }
+.contact-bridge-line {
+  position: absolute;
+  left: var(--page-x);
+  right: var(--page-x);
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #537dff 14%, #e4eeff 50%, #537dff 86%, transparent);
+  box-shadow: 0 0 26px #4a7dffcc, 0 0 70px #3c6dff99;
+  opacity: .92;
+}
+.contact-bridge-line::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 26%;
+  background: linear-gradient(90deg, transparent, #f2f7ff, transparent);
+  filter: blur(.4px);
+  opacity: 0;
+  transform: translateX(-120%);
+  animation: bridge-pulse 5.2s cubic-bezier(.45, 0, .2, 1) infinite;
+}
+@keyframes bridge-pulse {
+  0%, 18% { opacity: 0; transform: translateX(-120%); }
+  24% { opacity: .95; }
+  64% { opacity: .95; }
+  72%, 100% { opacity: 0; transform: translateX(520%); }
+}
+.contact-bridge-line::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #eef5ff;
+  background: #3f6fff;
+  box-shadow: 0 0 22px #5c8dff, 0 0 60px #4f83ffcc;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* ---------------------------------------------------------------------------
    Particle contact finale.
    --------------------------------------------------------------------------- */
 .portfolio-contact {
@@ -313,16 +554,26 @@
   padding: clamp(56px, 9svh, 110px) var(--page-x) 0;
   overflow: clip;
   background:
-    radial-gradient(ellipse 70% 55% at 20% 40%, #0f1828, transparent 62%),
-    var(--black);
+    radial-gradient(ellipse 92% 46% at 50% 0%, rgb(56 110 255 / .4), transparent 70%),
+    radial-gradient(ellipse 70% 55% at 20% 44%, #0d1b36, transparent 62%),
+    #05070c;
 }
+.ascii-contact-field {
+  color: #6f9af0;
+  opacity: .13;
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 58% 42%, #000 0%, rgb(0 0 0 / .5) 58%, transparent 94%);
+  mask-image: radial-gradient(ellipse 82% 76% at 58% 42%, #000 0%, rgb(0 0 0 / .5) 58%, transparent 94%);
+}
+.ascii-contact-field pre { animation: ascii-drift 32s ease-in-out infinite alternate; }
 .portfolio-contact .particle-title {
   position: relative;
+  z-index: 1;
   width: 100%;
   margin: clamp(18px, 3.5svh, 38px) 0 clamp(28px, 5svh, 54px);
   font-size: min(20.5vw, 28svh);
   line-height: .82;
   letter-spacing: -.05em;
+  background: radial-gradient(ellipse 48% 70% at 34% 52%, rgb(58 112 255 / .22), transparent 72%);
 }
 .particle-title span { display: block; }
 .particle-title[data-particles-ready=true] span { color: transparent; }
@@ -334,6 +585,8 @@
   height: 166%;
 }
 .contact-links {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
@@ -375,6 +628,8 @@
 .contact-link:is(:hover, :focus-visible) { color: var(--ice); }
 .contact-link:is(:hover, :focus-visible) svg { transform: translate(3px, -3px) rotate(-45deg); }
 .portfolio-contact footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,12 +669,20 @@
    Responsive.
    --------------------------------------------------------------------------- */
 @media (max-width: 760px) {
-  .processor-story { height: 840svh; }
+  .processor-story { height: 1160svh; }
   .name-lockup h1 { font-size: clamp(42px, 14.4vw, 120px); }
-  .name-role { font-size: clamp(13px, 3.7vw, 17px); }
+  .name-role { font-size: clamp(10px, 2.8vw, 13px); letter-spacing: .1em; padding: 8px 14px; }
   .chip-mark { width: min(64vw, 34svh); }
+  .tunnel-captions { bottom: clamp(16px, 3.4svh, 32px); height: clamp(164px, 23svh, 204px); }
+  .tunnel-layer {
+    gap: 6px;
+    padding: 13px 15px 14px;
+    border-radius: 2px 12px 12px 2px;
+  }
+  .tunnel-title { font-size: clamp(21px, 6.8vw, 34px); }
+  .tunnel-detail { font-size: 11px; line-height: 1.5; }
 
-  .marvel { height: calc(100svh + 5 * 112svh); }
+  .marvel { height: calc(100svh + 5 * 124svh); }
   .marvel-title {
     top: 50%;
     text-align: center;
@@ -445,6 +708,7 @@
 }
 
 @media (max-width: 720px) {
+  .contact-bridge { height: clamp(140px, 24svh, 220px); }
   .contact-links { grid-template-columns: 1fr; }
   .contact-link {
     display: grid;
@@ -484,12 +748,14 @@
   .name-sequence { opacity: 1; transform: none; }
   .name-canvas { display: none; }
   .name-lockup h1, .name-role { opacity: 1; transform: none; transition: none; }
-  .scroll-cue { display: none; }
+  .scroll-cue, .tunnel-captions { display: none; }
+  .ascii-field pre { animation: none; }
+  .contact-bridge-line::before { animation: none; opacity: 0; }
   .particle-title canvas { display: none; }
   .particle-title[data-particles-ready=true] span { color: inherit; }
 
   .marvel { height: auto; }
-  .marvel-sticky { position: relative; height: auto; min-height: 100svh; overflow: visible; padding: clamp(56px, 9svh, 104px) 0; background: #050609; }
+  .marvel-sticky { position: relative; height: auto; min-height: 100svh; overflow: visible; padding: clamp(56px, 9svh, 104px) 0; background: linear-gradient(180deg, #071021, #04070d); }
   .marvel-sticky::before, .marvel-ambient { display: none; }
   .marvel-title {
     position: relative;

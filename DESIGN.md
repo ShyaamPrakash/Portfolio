@@ -1,13 +1,13 @@
 ---
 name: Shyaam P Portfolio
-description: Light typography on black, an assembled particle name and a cobalt-to-gold processor journey into project credits.
+description: Light typography on blue-black, a particle question mark assembling the name and a cobalt processor journey into project credits.
 colors:
-  cobalt: "#244bff"
+  cobalt: "#2f5cff"
   ice-blue: "#a9c8ff"
-  black: "#08090b"
-  graphite: "#101114"
-  panel: "#14171e"
-  porcelain: "#f3f3f0"
+  black: "#05070c"
+  graphite: "#08111f"
+  panel: "#0d1628"
+  porcelain: "#f3f5f9"
 typography:
   display:
     fontFamily: "Archivo Variable, Archivo Narrow, Arial, sans-serif"
@@ -30,11 +30,11 @@ spacing:
 
 ## Overview
 
-The processor is the recurring visual motif of Shyaam's portfolio. The opening screen holds only a particle-assembled “S” that becomes “SHYAAM P” and the line “Software Systems student”. Native scroll then descends through a cobalt chip, a nine-gate ASCII tunnel and a gold memory chip whose die reads “PROJECTS”, handing off to a Marvel-style project credits sequence and a particle “Contact Me.” finale. The top of the composition remains free of navigation chrome.
+The processor is the recurring visual motif of Shyaam's portfolio. The opening screen holds only a particle-assembled “?” that becomes “SHYAAM P” and the line “Software Systems student”, backed by a faint ASCII field. Native scroll then descends through a cobalt chip, a nine-gate ASCII tunnel with one caption per layer and on to a cobalt memory chip whose die reads “PROJECTS”, handing off to a blue Marvel-style project credits sequence, a blue ASCII bridge and a particle “Contact Me.” finale. The top of the composition remains free of navigation chrome.
 
 ## Colors
 
-Porcelain lettering sits on black and graphite throughout the site. Ice blue highlights links and circuitry. Cobalt accents the processor and project illustrations; gold carries the memory chip and the PROJECTS reveal. Each project card owns a restrained accent (blue for BunkMart, steel for CanteenLedger, cyan for House Price Estimator, amber for MeowMic, teal for Meridian).
+Porcelain lettering sits on blue-black and graphite throughout the site. Ice blue highlights links and circuitry. Cobalt and ice carry the processor, memory chip, PROJECTS reveal, credits background and contact bridge; no gold or yellow accents remain in the journey. Each project card owns a restrained accent (blue for BunkMart, steel for CanteenLedger, cyan for House Price Estimator, coral for MeowMic, blue for Meridian).
 
 ## Typography
 
@@ -46,7 +46,7 @@ Use fluid page gutters and native vertical scrolling. The flight pins in one vie
 
 ## Elevation & Depth
 
-The Three.js processor, ASCII gates and gold memory module supply physical depth. Project cards layer a radial accent glow, dot field and drop-shadowed SVG illustration over flat black. Case-study surfaces remain flat editorial paper-like panels.
+The Three.js processor, ASCII gates and cobalt memory module supply physical depth. Project cards layer a radial accent glow, dot field, ASCII field and drop-shadowed SVG illustration over flat blue-black. Case-study surfaces remain flat editorial paper-like panels.
 
 ## Shapes
 
@@ -54,11 +54,11 @@ The square die and rectangular gates recur throughout the scene. Project actions
 
 ## Components
 
-The particle name sequence samples the live heading, morphs from a central S and hands off to a crisp lockup and delayed role line. The tunnel opens into a gold die texture that scales with the viewport until PROJECTS fills the lens. The credits reel introduces each project in turn with count, title, description, link and artwork; the last stays pinned. The contact heading draws its particles from the letter shapes and responds to pointer movement.
+The particle name sequence samples the live heading, morphs from a central question mark, and hands off to a gradient, glow-lit lockup with a framed role pill. Nine tunnel layers each reveal a mono kicker, display title and supporting detail drawn from the earlier chapters. The tunnel opens into a cobalt die texture that scales with the viewport until PROJECTS fills the lens. The credits reel introduces each project in turn with count, title, description, link and artwork; the last stays pinned before a blue ASCII bridge into Contact. The contact heading draws its particles from the letter shapes and responds to pointer movement.
 
 ## Do's and Don'ts
 
 - Preserve the wordless opening apart from the name and “Software Systems student”.
-- Keep the tunnel noticeably longer than the earlier six-gate version and preserve the extra travel to the gold chip.
-- Use actual project data and clearly authored illustrations; keep MeowMic and Meridian as curated live-product entries.
+- Keep the tunnel noticeably longer than the earlier six-gate version and preserve the extra travel to the cobalt chip.
+- Use actual project data and clearly authored illustrations; keep MeowMic and Meridian as curated live-product entries matching their live brand marks.
 - Keep animation optional. Respect reduced motion with a static name lockup, stacked project cards and solid contact text.

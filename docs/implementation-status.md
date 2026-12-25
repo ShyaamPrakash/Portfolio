@@ -2,7 +2,8 @@
 
 ## Implemented in source
 
-- One pinned native-scroll homepage journey: particle “S” → “SHYAAM P” → “Software Systems student” → cobalt chip → nine-gate ASCII tunnel → extra travel to a gold memory chip → zoom into “PROJECTS” → five-project Marvel-style credits → particle “Contact Me” with LinkedIn and GitHub links.
+- One pinned native-scroll homepage journey: particle “?” → styled “SHYAAM P” → “Software Systems student” → cobalt chip → nine-gate ASCII tunnel with per-layer captions → extra travel to a cobalt memory chip → zoom into “PROJECTS” → five-project Marvel-style credits → blue ASCII bridge → particle “Contact Me” with LinkedIn and GitHub links.
+- ASCII field backdrops across the stage, credits, bridge and contact keep the blue-black atmosphere tied to the tunnel texture.
 - Five-project showcase: curated GitHub work (BunkMart, CanteenLedger, MLHousePricesEstimator shown as House Price Estimator) plus the curated live products MeowMic and Meridian.
 - Three.js flight scene, authored SVG artwork, reduced-motion static name/cards/contact fallback and no horizontal overflow at desktop and mobile widths.
 - Supabase OAuth callback, verified owner access, database RLS, private editor, search/filter, publication/order and editorial overrides.
@@ -12,7 +13,7 @@
 ## Verified locally
 
 - `npm test` (six unit tests), `npm run typecheck`, `npm run build` and `npm run test:e2e` (eight desktop/mobile browser tests) pass.
-- Browser screenshots were reviewed at desktop and mobile widths across the name sequence, tunnel, gold chip zoom, every project card, contact and reduced-motion states.
+- Browser screenshots were reviewed at desktop and mobile widths across the name sequence, tunnel captions, cobalt chip zoom, every project card, blue contact bridge, contact and reduced-motion states.
 
 ## Not yet complete
 

@@ -7,6 +7,8 @@ import { ProcessorMark } from './ProcessorMark';
 import { ContactParticles } from './ContactParticles';
 import { NameSequence } from './NameSequence';
 import { ProjectMarvel } from './ProjectMarvel';
+import { TunnelCaptions } from './TunnelCaptions';
+import { AsciiField } from './AsciiField';
 
 const Flight = dynamic(() => import('./Flight').then(m => m.Flight), { ssr: false });
 
@@ -19,14 +21,22 @@ export function FlightPortfolio({ projects, unavailable }: { projects: Project[]
       <div className="processor-story">
         <div className="processor-stage">
           <div className="processor-backdrop" />
+          <AsciiField variant="stage" className="ascii-stage-field" />
           <div className="processor-static"><ProcessorMark /></div>
           <Flight />
           <NameSequence />
+          <TunnelCaptions />
           <span className="scroll-cue" aria-hidden="true" />
         </div>
       </div>
       <ProjectMarvel projects={projects} />
+      <div className="contact-bridge" aria-hidden="true">
+        <div className="contact-bridge-glow" />
+        <AsciiField variant="bridge" className="ascii-bridge-field" />
+        <span className="contact-bridge-line" />
+      </div>
       <section id="contact" className="portfolio-contact">
+        <AsciiField variant="contact" className="ascii-contact-field" />
         <ContactParticles />
         <div className="contact-links">
           <a className="contact-link" href={LINKEDIN_URL} target="_blank" rel="noreferrer">

@@ -5,6 +5,7 @@ import type { Project } from '@/lib/projects/types';
 import { showcaseProjects } from '@/lib/projects/showcase';
 import { Arrow } from './Icon';
 import { ShowcaseArtwork } from './ShowcaseArtwork';
+import { AsciiField } from './AsciiField';
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const smoothstep = (from: number, to: number, value: number) => {
@@ -78,8 +79,9 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
         if (active) activeIndex = index;
       });
       if (activeIndex >= 0) {
-        const accent = cards[activeIndex].dataset.accentRgb;
-        if (accent) root.style.setProperty('--active-rgb', accent);
+        // Keep the space and shutter transition cobalt across every project;
+        // the individual artwork and links retain their own project accents.
+        root.style.setProperty('--active-rgb', '75 122 255');
       }
       root.dataset.ready = 'true';
     };
@@ -104,6 +106,7 @@ export function ProjectMarvel({ projects }: { projects: Project[] }) {
   return <section ref={section} id="work" className="marvel" aria-label="Selected projects">
     <div className="marvel-sticky">
       <div className="marvel-ambient" aria-hidden="true" />
+      <AsciiField variant="credits" className="marvel-field" />
       <h2 className="marvel-title"><span>PROJECTS</span></h2>
       <div className="marvel-cards">
         {items.map((item, index) => {
