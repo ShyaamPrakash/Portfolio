@@ -5,7 +5,7 @@ import type { Project } from '@/lib/projects/types';
 import { Arrow } from './Icon';
 import { ProcessorMark } from './ProcessorMark';
 import { ContactParticles } from './ContactParticles';
-import { NameSequence } from './NameSequence';
+import { AsciiName } from './AsciiName';
 import { ProjectMarvel } from './ProjectMarvel';
 import { ContactBridge } from './ContactBridge';
 import { TunnelCaptions } from './TunnelCaptions';
@@ -25,7 +25,7 @@ export function FlightPortfolio({ projects, unavailable }: { projects: Project[]
           <AsciiField variant="stage" className="ascii-stage-field" />
           <div className="processor-static"><ProcessorMark /></div>
           <Flight />
-          <NameSequence />
+          <AsciiName />
           <div className="flight-projects-title" aria-hidden="true">
             <span>PROJECTS</span>
             <small>SELECTED WORK / SHYAAM P</small>

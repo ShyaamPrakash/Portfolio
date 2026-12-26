@@ -7,4 +7,6 @@ test-results/
 playwright-report/
 .npm-cache/
 .verification/
+.playwright-mcp/
+debug.log
 docs/screenshots/

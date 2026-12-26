@@ -59,7 +59,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   One pinned cobalt flight: particle question mark -> name -> chip -> tunnel.
+   One pinned cobalt flight: static ASCII name -> particle chip -> portal.
    --------------------------------------------------------------------------- */
 .processor-story {
   position: relative;
@@ -68,7 +68,6 @@
   overflow: clip;
   background: #04070d;
   --inside: 0;
-  --intro-out: 0;
   --layer: 0;
 }
 .processor-stage {
@@ -90,107 +89,42 @@
 .processor-canvas { display: block; }
 .processor-ascii { display: grid; place-items: center; opacity: 0; overflow: hidden; }
 .processor-ascii table { margin: auto !important; }
-/* The static chip is only for reduced motion; motion users wait for the scene. */
+.processor-ascii td { color: #4d83ff; }
+.processor-ascii td:nth-child(4n), .processor-ascii td:nth-child(7n) { color: #c2cad7; }
+/* The static chip is a fallback for reduced motion and unavailable WebGL. */
 .processor-static { position: absolute; inset: 0; display: none; place-items: center; }
-.chip-mark { position: relative; width: min(41vw, 48svh); aspect-ratio: 1; transform: rotate(-12deg) skewY(5deg); filter: drop-shadow(18px 24px 15px #11182730); }
-.chip-pins { position: absolute; inset: -4%; background: repeating-linear-gradient(90deg, #5275c0 0 2%, transparent 2% 4%), repeating-linear-gradient(0deg,#5275c0 0 2%,transparent 2% 4%); }
-.chip-lid { position: absolute; inset: 0; display: grid; place-items: center; border: 6px solid #6d8bc9; background: repeating-linear-gradient(90deg,#172c52 0 1px,#0e1c36 1px 8px); box-shadow: inset 0 0 0 12px #37558f; }
-.chip-die { width: 42%; aspect-ratio: 1; display: grid; place-items: center; background: repeating-linear-gradient(90deg,#173a8c 0 5px,#7399e6 5px 6px); border: 4px solid #1f3f96; box-shadow: inset 0 0 0 7px #355fe0; color: white; font: 700 clamp(12px, 3vw, 36px) var(--mono); }
+.chip-mark { width: auto; margin: 0; color: #4d83ff; font: 700 clamp(7px, 1.2vw, 17px)/1.35 var(--mono); letter-spacing: .035em; text-shadow: 0 0 12px #3f72e855; white-space: pre; }
 
-/* The particle question mark assembles the full name, then a crisp lockup takes over. */
-.name-sequence {
+/* Static character field: the name is present on first paint with no entrance effect. */
+.ascii-name {
   position: absolute;
-  inset: 0;
   z-index: 3;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4svh, 44px);
+  color: #a9c8ff;
   pointer-events: none;
-  opacity: calc(1 - var(--intro-out, 0));
-  transform: translateY(calc(var(--intro-out, 0) * -15svh)) scale(calc(1 - var(--intro-out, 0) * .05));
-  will-change: opacity, transform;
+  opacity: var(--name-visible, 1);
 }
-.name-sequence::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: -4%;
-  opacity: var(--corner-power, 0);
-  background:
-    radial-gradient(ellipse 35% 34% at 0 0, #6fa1ff 0%, rgb(61 111 255 / .38) 17%, transparent 72%),
-    radial-gradient(ellipse 35% 34% at 100% 0, #79a8ff 0%, rgb(61 111 255 / .36) 17%, transparent 72%),
-    radial-gradient(ellipse 35% 34% at 0 100%, #4e80ff 0%, rgb(45 94 255 / .32) 17%, transparent 72%),
-    radial-gradient(ellipse 35% 34% at 100% 100%, #89b4ff 0%, rgb(55 104 255 / .4) 17%, transparent 72%);
-  filter: blur(18px);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.name-canvas { position: absolute; z-index: 2; inset: 0; display: block; width: 100%; height: 100%; }
-.name-mark-fallback {
-  position: absolute; z-index: 1; display: block;
-  transform: translate(-50%, -50%);
-  font: 800 min(35svh, 248px)/1 var(--headline);
-  line-height: 1;
-  color: color-mix(in srgb, #111a2d, #a8c9ff var(--mark-ink, 0%));
-  -webkit-text-fill-color: currentColor;
-  text-shadow: 0 12px 28px rgb(0 0 0 / .72);
-  filter: drop-shadow(0 0 var(--mark-glow, 10px) rgb(54 103 211 / .62));
-  opacity: var(--mark-shadow, 1);
-  transition: opacity 280ms ease-out;
-}
-.name-sequence[data-phase="solid"] .name-mark-fallback { opacity: 0; }
-.name-lockup {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(14px, 2.4svh, 26px);
-  padding: 0 var(--page-x);
-  text-align: center;
-  isolation: isolate;
-  background: radial-gradient(ellipse 46% 32% at 50% 46%, rgb(47 92 255 / .22), transparent 72%);
-}
-.name-lockup::before {
-  content: "";
-  position: absolute;
-  inset: max(52px, 8svh) max(var(--page-x), 4vw);
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgb(143 180 255 / .55), transparent 36%) left top / 46% 1px no-repeat,
-    linear-gradient(180deg, rgb(143 180 255 / .55), transparent 44%) left top / 1px 20% no-repeat,
-    linear-gradient(270deg, rgb(143 180 255 / .55), transparent 36%) right bottom / 46% 1px no-repeat,
-    linear-gradient(0deg, rgb(143 180 255 / .55), transparent 44%) right bottom / 1px 20% no-repeat;
-}
-.name-lockup h1 {
-  font-size: clamp(48px, 14vw, 228px);
-  line-height: .86;
-  letter-spacing: -.04em;
-  white-space: nowrap;
-  color: #eef4ff;
-  background: linear-gradient(180deg, #ffffff 0%, #e8f0ff 32%, #a3c2ff 64%, #4c79ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 36px rgb(58 108 255 / .4)) drop-shadow(0 16px 30px rgb(0 0 0 / .78));
-  opacity: 0;
-  transform: translateY(18px) scale(.975);
-  transition: opacity 720ms ease-out, transform 900ms cubic-bezier(.2, .8, .2, 1);
-}
-.name-sequence[data-phase="solid"] .name-lockup h1 { opacity: 1; transform: none; }
-.name-role {
+.ascii-name pre {
   margin: 0;
-  padding: clamp(8px, 1.15svh, 12px) clamp(16px, 1.9vw, 28px);
-  border: 1px solid rgb(154 188 255 / .34);
-  border-radius: 100px;
-  background: linear-gradient(180deg, rgb(15 31 64 / .9), rgb(6 12 25 / .9));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 18px 50px rgb(0 0 0 / .5);
-  font: 500 clamp(11px, 1.15vw, 16px)/1.3 var(--mono);
+  color: #b8d2ff;
+  font: 700 clamp(8px, 1.65vw, 24px)/1.2 var(--mono);
+  letter-spacing: .02em;
+  white-space: pre;
+  text-shadow: 0 0 18px #3d72fa80;
+}
+.ascii-name span {
+  color: #9ba9bf;
+  font: 500 clamp(10px, 1vw, 14px)/1.2 var(--mono);
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: #c5d8ff;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 620ms ease-out 260ms, transform 620ms ease-out 260ms;
 }
-.name-sequence[data-phase="solid"] .name-role { opacity: 1; transform: none; }
-.name-sequence[data-phase="mark"] .name-role { transition: none; }
-
+.processor-stage[data-ready="false"] .ascii-name { opacity: 1; }
+.processor-stage .ascii-name { transition: none; transform: none; }
 .scroll-cue {
   position: absolute;
   z-index: 4;
@@ -199,9 +133,8 @@
   width: 1px;
   height: clamp(36px, 6svh, 62px);
   background: linear-gradient(180deg, transparent, #a9c8ffaa);
-  opacity: 0;
+  opacity: 1;
 }
-.name-sequence[data-phase="solid"] ~ .scroll-cue { opacity: calc(1 - var(--intro-out, 0)); transition: opacity 420ms ease-out; }
 .scroll-cue::after {
   content: "";
   position: absolute;
@@ -231,15 +164,15 @@
   text-align: center;
 }
 .flight-projects-title span {
-  color: #eaf2ff;
-  font: 800 clamp(58px, 14vw, 210px)/.82 var(--headline);
-  letter-spacing: -.06em;
+  color: #b8d2ff;
+  font: 700 clamp(38px, 9vw, 126px)/.9 var(--mono);
+  letter-spacing: -.08em;
   text-shadow: 0 0 24px #3c71f8a8, 0 0 72px #2659dc8c;
 }
 .flight-projects-title small {
-  color: #93b5ff;
-  font: 500 clamp(9px, .9vw, 13px)/1.2 var(--mono);
-  letter-spacing: .2em;
+  color: #aeb9ca;
+  font: 500 clamp(10px, 1.1vw, 15px)/1.5 var(--mono);
+  letter-spacing: .08em;
 }
 @keyframes scroll-cue {
   0% { transform: translateY(0); opacity: 1; }
@@ -371,6 +304,20 @@
   white-space: nowrap;
   border: 0;
 }
+.marvel-count,
+.marvel-copy h3,
+.marvel-copy p,
+.marvel-link {
+  font-family: var(--mono);
+}
+.marvel-copy h3 {
+  font-weight: 600;
+  letter-spacing: -.075em;
+  line-height: 1.02;
+  color: #b8d2ff;
+}
+.marvel-copy p { line-height: 1.6; color: #c2cad7; }
+.marvel-link { letter-spacing: .04em; border-radius: 2px; }
 .marvel-cards { position: absolute; inset: 0; z-index: 1; opacity: 0; }
 .marvel[data-ready="true"] .marvel-cards { opacity: 1; transition: opacity 140ms linear; }
 .marvel-card {
@@ -708,8 +655,8 @@
    --------------------------------------------------------------------------- */
 @media (max-width: 760px) {
   .processor-story { height: 1160svh; }
-  .name-lockup h1 { font-size: clamp(42px, 14.4vw, 120px); }
-  .name-role { font-size: clamp(10px, 2.8vw, 13px); letter-spacing: .1em; padding: 8px 14px; }
+  .ascii-name pre { font-size: clamp(7px, 2.05vw, 16px); }
+  .ascii-name span { font-size: clamp(8px, 2.2vw, 12px); letter-spacing: .08em; }
   .chip-mark { width: min(64vw, 34svh); }
   .tunnel-captions { bottom: clamp(16px, 3.4svh, 32px); height: clamp(164px, 23svh, 204px); }
   .tunnel-layer {
@@ -775,10 +722,7 @@
   .processor-stage { position: relative; height: 100svh; }
   .processor-stage .processor-render { display: none; }
   .processor-stage .processor-static { display: grid !important; opacity: .3; }
-  .processor-stage .chip-die { color: transparent; }
-  .name-sequence { opacity: 1; transform: none; }
-  .name-canvas { display: none; }
-  .name-lockup h1, .name-role { opacity: 1; transform: none; transition: none; }
+  .ascii-name { opacity: 1; }
   .scroll-cue, .tunnel-captions { display: none; }
   .ascii-field pre { animation: none; }
   .contact-bridge-line::before { animation: none; opacity: 0; }

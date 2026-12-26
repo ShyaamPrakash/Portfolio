@@ -291,7 +291,7 @@ export function Flight() {
     container.append(renderer.domElement, ascii.domElement);
     const measure = document.createElement('canvas').getContext('2d');
     let mobile = false;
-    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0, intro: 0 };
+    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0 };
     const resize = () => {
       const { width, height } = container.getBoundingClientRect();
       mobile = width < 650;
@@ -321,10 +321,11 @@ export function Flight() {
     const journey = gsap.timeline({ scrollTrigger: {
       trigger: story, start: 'top top', end: 'bottom bottom', scrub: .7,
     } });
-    // The name lockup lifts away before the camera arrives at the cobalt chip.
-    journey.to(travel, { intro: 1, duration: .3, ease: 'none' }, 0)
-      .to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, duration: .85, ease: 'sine.inOut' }, 0)
-      .to(travel, { z: 2.4, opening: 1, blend: 1, duration: .55, ease: 'sine.inOut' })
+    // The static ASCII name stays still; the chip takes over as the camera arrives.
+    journey.to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, duration: .85, ease: 'sine.inOut' }, 0)
+      .to(travel, { z: 2.4, duration: .55, ease: 'sine.inOut' })
+      .to(travel, { blend: 1, duration: .12, ease: 'none' })
+      .to(travel, { opening: 1, duration: .43, ease: 'sine.inOut' })
       .to(travel, { z: -7, duration: .45, ease: 'sine.inOut' })
       .to(travel, { z: -13, duration: .35, ease: 'none' });
     for (let i = 0; i < GATE_COUNT; i++) journey
@@ -364,9 +365,9 @@ export function Flight() {
       last = time; needsDraw = false;
       const reduced = preference.matches;
       const state = reduced
-        ? { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0, intro: 0 }
+        ? { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0 }
         : travel;
-      story.style.setProperty('--intro-out', state.intro.toFixed(3));
+      story.style.setProperty('--name-visible', state.z > 17 ? '1' : '0');
       story.style.setProperty('--layer', ((GATE_FIRST - state.z) / GATE_SPACING).toFixed(3));
       chip.rotation.set(state.tilt, state.yaw, state.roll);
       silicon.position.set(state.opening * 7, state.opening * 2, state.opening * .6);
@@ -430,7 +431,6 @@ export function Flight() {
       scene.traverse(object => { if (object instanceof THREE.InstancedMesh) object.dispose(); });
       dieTexture.dispose(); renderer.dispose(); renderer.domElement.remove(); ascii.domElement.remove();
       story.style.removeProperty('--inside');
-      story.style.removeProperty('--intro-out');
       story.style.removeProperty('--layer');
       story.style.removeProperty('--project-word');
     };
