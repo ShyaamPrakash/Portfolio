@@ -291,7 +291,7 @@ export function Flight() {
     container.append(renderer.domElement, ascii.domElement);
     const measure = document.createElement('canvas').getContext('2d');
     let mobile = false;
-    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 0, mist: 0, zoom: 0 };
+    const travel = { z: 21, tilt: -.51, yaw: -.39, roll: -.24, opening: 0, blend: 1, mist: 0, zoom: 0 };
     const resize = () => {
       const { width, height } = container.getBoundingClientRect();
       mobile = width < 650;
@@ -324,7 +324,6 @@ export function Flight() {
     // The static ASCII name stays still; the chip takes over as the camera arrives.
     journey.to(travel, { tilt: 0, yaw: 0, roll: 0, z: 11, duration: .85, ease: 'sine.inOut' }, 0)
       .to(travel, { z: 2.4, duration: .55, ease: 'sine.inOut' })
-      .to(travel, { blend: 1, duration: .12, ease: 'none' })
       .to(travel, { opening: 1, duration: .43, ease: 'sine.inOut' })
       .to(travel, { z: -7, duration: .45, ease: 'sine.inOut' })
       .to(travel, { z: -13, duration: .35, ease: 'none' });
@@ -371,7 +370,7 @@ export function Flight() {
       story.style.setProperty('--layer', ((GATE_FIRST - state.z) / GATE_SPACING).toFixed(3));
       chip.rotation.set(state.tilt, state.yaw, state.roll);
       silicon.position.set(state.opening * 7, state.opening * 2, state.opening * .6);
-      chip.visible = state.z < 18.4 && state.z > -.8;
+      chip.visible = state.z < 24 && state.z > -.8;
       gates.visible = state.opening > .24;
       story.style.setProperty('--project-word', smoothstep(-200, -218, state.z).toFixed(3));
 
@@ -383,7 +382,7 @@ export function Flight() {
         const targetZ = PROJECTS_Z + wordDistance;
         cameraZ = -218 + (targetZ + 218) * Math.min(1, state.zoom);
       }
-      camera.position.set(0, (1 - state.opening) * (mobile ? -.7 : 1.0), cameraZ - (mobile ? (1 - state.opening) * 2.5 : 0));
+      camera.position.set(0, (1 - state.opening) * (mobile ? 2.5 : 3.3), cameraZ - (mobile ? (1 - state.opening) * 2.5 : 0));
       camera.rotation.set(0, 0, state.opening > .9 ? state.roll : 0);
 
       const seconds = time * .001;
@@ -394,7 +393,7 @@ export function Flight() {
 
       const rect = container.getBoundingClientRect();
       const ratio = particleUniforms.uPixelRatio.value;
-      const interactive = !reduced && !mobile && state.opening < .12;
+      const interactive = !reduced && !mobile && state.opening > .12 && state.opening < .95;
       const hovering = interactive && pointerX >= rect.left && pointerX <= rect.right &&
         pointerY >= rect.top && pointerY <= rect.bottom;
       if (hovering) {
@@ -408,7 +407,7 @@ export function Flight() {
         particleUniforms.uHover.value + ((hovering ? 1 : 0) - particleUniforms.uHover.value) * .32;
       particleUniforms.uBreak.value = reduced ? 0 : Math.sin(Math.PI * state.opening) * .6;
       particleUniforms.uTime.value = reduced ? 0 : seconds;
-      particleUniforms.uMotion.value = reduced ? 0 : 1;
+      particleUniforms.uMotion.value = reduced ? 0 : state.opening;
       renderer.setClearColor(0x000000, state.blend > .05 ? 1 : 0);
       renderer.domElement.style.opacity = String(1 - state.blend);
       ascii.domElement.style.opacity = String(state.blend);

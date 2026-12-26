@@ -10,6 +10,7 @@ import { ProjectMarvel } from './ProjectMarvel';
 import { ContactBridge } from './ContactBridge';
 import { TunnelCaptions } from './TunnelCaptions';
 import { AsciiField } from './AsciiField';
+import { AsciiParticleText } from './AsciiParticleText';
 
 const Flight = dynamic(() => import('./Flight').then(m => m.Flight), { ssr: false });
 
@@ -27,11 +28,10 @@ export function FlightPortfolio({ projects, unavailable }: { projects: Project[]
           <Flight />
           <AsciiName />
           <div className="flight-projects-title" aria-hidden="true">
-            <span>PROJECTS</span>
+            <span><AsciiParticleText text="PROJECTS" className="ascii-projects-art" /></span>
             <small>SELECTED WORK / SHYAAM P</small>
           </div>
           <TunnelCaptions />
-          <span className="scroll-cue" aria-hidden="true" />
         </div>
       </div>
       <ProjectMarvel projects={projects} />
